@@ -3,12 +3,15 @@
 import React from "react";
 import {
   Code2,
+  CreditCard,
   FileCode2,
   GitPullRequest,
   Github,
+  KeyRound,
   Loader2,
   Play,
   ShieldCheck,
+  ShoppingCart,
 } from "lucide-react";
 import { PRESET_SCENARIOS } from "@/lib/scenarios";
 import { SUPPORTED_LANGUAGES } from "@/lib/validation";
@@ -36,6 +39,29 @@ interface InputCommandPaneProps {
   simulationError: string | null;
 }
 
+function getScenarioBadgeVisual(scenarioId: string): {
+  Icon: typeof CreditCard;
+  iconBoxClasses: string;
+} {
+  switch (scenarioId) {
+    case "stripe-webhook":
+      return {
+        Icon: CreditCard,
+        iconBoxClasses: "border-rose-500/30 bg-rose-500/10 text-[#F43F5E]",
+      };
+    case "jwt-middleware":
+      return {
+        Icon: KeyRound,
+        iconBoxClasses: "border-violet-400/30 bg-violet-400/10 text-[#A78BFA]",
+      };
+    default:
+      return {
+        Icon: ShoppingCart,
+        iconBoxClasses: "border-amber-500/30 bg-amber-500/10 text-[#F59E0B]",
+      };
+  }
+}
+
 export function InputCommandPane({
   inputMode,
   onInputModeChange,
@@ -60,54 +86,61 @@ export function InputCommandPane({
   return (
     <section
       aria-label="Engineering Input Command Center"
-      className="flex flex-col gap-4 rounded-xl border border-[#1E2028] bg-[#0C0D12] p-5 shadow-lg shadow-black/40"
+      className="flex flex-col gap-5 rounded-2xl border border-[#1E2638] bg-[#111520] p-6 shadow-xl shadow-black/30"
     >
-      {/* One-Click Scenarios */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
-            Instant Production Scenarios
-          </span>
-          <span className="font-mono text-[11px] text-[#22D3EE]">
-            3 Live Demos
-          </span>
-        </div>
+      {/* Step 1 Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E2638] pb-4">
+        <span className="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-400/10 px-3 py-1 text-xs font-semibold tracking-tight text-[#A78BFA]">
+          1. Pick a Demo or Paste Code
+        </span>
+        <span className="text-xs font-medium text-[#94A3B8]">
+          3 interactive examples
+        </span>
+      </div>
 
-        <div className="grid grid-cols-1 gap-2">
-          {PRESET_SCENARIOS.map((scenario) => {
-            const isActive = activeScenarioId === scenario.id;
-            return (
-              <button
-                key={scenario.id}
-                type="button"
-                onClick={() => onSelectScenario(scenario.id)}
-                className={`group flex flex-col items-start rounded-lg border px-3 py-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] ${
-                  isActive
-                    ? "border-[#22D3EE]/70 bg-[#22D3EE]/10"
-                    : "border-[#1E2028] bg-[#050507] hover:border-[#22D3EE]/40 hover:bg-[#12141C]"
-                }`}
+      {/* Compact Colorful Scenario Selectors */}
+      <div className="grid grid-cols-1 gap-2.5">
+        {PRESET_SCENARIOS.map((scenario) => {
+          const isActive = activeScenarioId === scenario.id;
+          const { Icon, iconBoxClasses } = getScenarioBadgeVisual(scenario.id);
+          return (
+            <button
+              key={scenario.id}
+              type="button"
+              onClick={() => onSelectScenario(scenario.id)}
+              className={`group flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+                isActive
+                  ? "border-[#38BDF8]/60 bg-sky-400/10 shadow-sm shadow-sky-500/10"
+                  : "border-[#1E2638] bg-[#0B0E17] hover:border-[#38BDF8]/40 hover:bg-[#161C2B]"
+              }`}
+            >
+              <div
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${iconBoxClasses}`}
               >
-                <div className="flex w-full items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#F8FAFC]">
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-sm font-semibold text-[#F8FAFC]">
                     {scenario.title}
                   </span>
-                  <span className="rounded border border-[#1E2028] bg-[#0C0D12] px-1.5 py-0.5 font-mono text-[10px] text-[#22D3EE]">
+                  <span className="shrink-0 rounded-md border border-[#1E2638] bg-[#111520] px-2 py-0.5 font-mono text-[11px] font-medium text-[#38BDF8]">
                     {scenario.language}
                   </span>
                 </div>
-                <span className="mt-0.5 text-[11px] text-[#94A3B8]">
+                <p className="mt-0.5 truncate text-xs text-[#94A3B8]">
                   {scenario.subtitle}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                </p>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Mode & Language Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[#1E2028] py-3">
+      {/* Input Mode & Language Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[#1E2638] py-3.5">
         <div
-          className="inline-flex rounded-lg border border-[#1E2028] bg-[#050507] p-1"
+          className="inline-flex rounded-xl border border-[#1E2638] bg-[#0B0E17] p-1"
           role="group"
           aria-label="Input mode selector"
         >
@@ -115,23 +148,23 @@ export function InputCommandPane({
             type="button"
             onClick={() => onInputModeChange("diff")}
             aria-pressed={inputMode === "diff"}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
               inputMode === "diff"
-                ? "bg-[#12141C] text-[#22D3EE]"
+                ? "bg-[#1E2638] text-[#38BDF8]"
                 : "text-[#94A3B8] hover:text-[#F8FAFC]"
             }`}
           >
             <GitPullRequest className="h-3.5 w-3.5" aria-hidden="true" />
-            Before / After
+            Compare Diff
           </button>
 
           <button
             type="button"
             onClick={() => onInputModeChange("single")}
             aria-pressed={inputMode === "single"}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
               inputMode === "single"
-                ? "bg-[#12141C] text-[#22D3EE]"
+                ? "bg-[#1E2638] text-[#38BDF8]"
                 : "text-[#94A3B8] hover:text-[#F8FAFC]"
             }`}
           >
@@ -143,23 +176,23 @@ export function InputCommandPane({
             type="button"
             onClick={() => onInputModeChange("github")}
             aria-pressed={inputMode === "github"}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
               inputMode === "github"
-                ? "bg-[#12141C] text-[#22D3EE]"
+                ? "bg-[#1E2638] text-[#38BDF8]"
                 : "text-[#94A3B8] hover:text-[#F8FAFC]"
             }`}
           >
             <Github className="h-3.5 w-3.5" aria-hidden="true" />
-            GitHub Raw
+            GitHub URL
           </button>
         </div>
 
         <div className="flex items-center gap-2">
           <label
             htmlFor="language-select"
-            className="font-mono text-[11px] uppercase tracking-wider text-[#94A3B8]"
+            className="text-xs font-medium text-[#94A3B8]"
           >
-            Lang
+            Language
           </label>
           <select
             id="language-select"
@@ -167,7 +200,7 @@ export function InputCommandPane({
             onChange={(e) =>
               onLanguageChange(e.target.value as SupportedLanguage)
             }
-            className="rounded-lg border border-[#1E2028] bg-[#050507] px-2.5 py-1.5 font-mono text-xs text-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+            className="rounded-xl border border-[#1E2638] bg-[#0B0E17] px-3 py-1.5 font-mono text-xs font-medium text-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
           >
             {SUPPORTED_LANGUAGES.map((lang) => (
               <option key={lang} value={lang}>
@@ -180,11 +213,13 @@ export function InputCommandPane({
 
       {/* Mode B: Secure GitHub Raw URL Import */}
       {inputMode === "github" && (
-        <div className="space-y-2 rounded-lg border border-[#1E2028] bg-[#050507] p-3">
-          <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#10B981]">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+        <div className="space-y-2.5 rounded-xl border border-[#1E2638] bg-[#0B0E17] p-4">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[#10B981]">
+            <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              SSRF-Hardened Allowlist: https://raw.githubusercontent.com/ only
+              Allowed source: public{" "}
+              <code className="font-mono">https://raw.githubusercontent.com/</code>{" "}
+              files
             </span>
           </div>
 
@@ -198,18 +233,18 @@ export function InputCommandPane({
               value={githubUrl}
               onChange={(e) => onGithubUrlChange(e.target.value)}
               placeholder="https://raw.githubusercontent.com/owner/repo/main/src/auth.ts"
-              className="flex-1 rounded-lg border border-[#1E2028] bg-[#0C0D12] px-3 py-2 font-mono text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+              className="flex-1 rounded-xl border border-[#1E2638] bg-[#111520] px-3 py-2 font-mono text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
             />
             <button
               type="button"
               onClick={onFetchGithub}
               disabled={isFetchingGithub}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#22D3EE]/50 bg-[#22D3EE]/15 px-3 py-2 font-mono text-xs font-semibold text-[#22D3EE] transition-colors hover:bg-[#22D3EE]/25 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-400/10 px-4 py-2 text-xs font-semibold text-[#38BDF8] transition-colors hover:bg-sky-400/20 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
             >
               {isFetchingGithub ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  Fetching...
+                  Importing...
                 </>
               ) : (
                 "Import File"
@@ -218,12 +253,12 @@ export function InputCommandPane({
           </div>
 
           {githubStatusMessage && (
-            <p className="font-mono text-[11px] text-[#10B981]">
+            <p className="text-xs font-medium text-[#10B981]">
               {githubStatusMessage}
             </p>
           )}
           {githubError && (
-            <p role="alert" className="font-mono text-[11px] text-[#EF4444]">
+            <p role="alert" className="text-xs font-medium text-[#F43F5E]">
               {githubError}
             </p>
           )}
@@ -232,13 +267,13 @@ export function InputCommandPane({
 
       {/* Code Editors */}
       {inputMode === "diff" && (
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <label
             htmlFor="before-code-editor"
-            className="flex items-center justify-between font-mono text-[11px] font-medium uppercase tracking-wider text-[#94A3B8]"
+            className="flex items-center justify-between text-xs font-semibold text-[#94A3B8]"
           >
-            <span>Before (Baseline Production Code)</span>
-            <span className="text-[#64748B]">Optional diff anchor</span>
+            <span>Before (Current Code)</span>
+            <span className="font-normal text-[#64748B]">Optional</span>
           </label>
           <textarea
             id="before-code-editor"
@@ -247,23 +282,23 @@ export function InputCommandPane({
             rows={7}
             spellCheck={false}
             placeholder="Paste original production code..."
-            className="w-full resize-y rounded-lg border border-[#1E2028] bg-[#050507] p-3 font-mono text-xs leading-relaxed text-[#CBD5E1] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+            className="w-full resize-y rounded-xl border border-[#1E2638] bg-[#0B0E17] p-3.5 font-mono text-xs leading-relaxed text-[#CBD5E1] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
           />
         </div>
       )}
 
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <label
           htmlFor="after-code-editor"
-          className="flex items-center justify-between font-mono text-[11px] font-medium uppercase tracking-wider text-[#F8FAFC]"
+          className="flex items-center justify-between text-xs font-semibold text-[#F8FAFC]"
         >
           <span className="inline-flex items-center gap-1.5">
-            <Code2 className="h-3.5 w-3.5 text-[#22D3EE]" aria-hidden="true" />
-            {inputMode === "diff"
-              ? "After (Proposed PR / Refactor)"
-              : "Target Code to Audit"}
+            <Code2 className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
+            {inputMode === "diff" ? "After (New Changes)" : "Code to Analyze"}
           </span>
-          <span className="text-[#64748B]">Max 50 KB</span>
+          <span className="font-mono text-[11px] font-normal text-[#64748B]">
+            Max 50 KB
+          </span>
         </label>
         <textarea
           id="after-code-editor"
@@ -272,14 +307,14 @@ export function InputCommandPane({
           rows={inputMode === "diff" ? 10 : 16}
           spellCheck={false}
           placeholder="Paste proposed code or import a file from GitHub..."
-          className="w-full resize-y rounded-lg border border-[#1E2028] bg-[#050507] p-3 font-mono text-xs leading-relaxed text-[#F8FAFC] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+          className="w-full resize-y rounded-xl border border-[#1E2638] bg-[#0B0E17] p-3.5 font-mono text-xs leading-relaxed text-[#F8FAFC] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
         />
       </div>
 
       {simulationError && (
         <p
           role="alert"
-          className="rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-3 py-2 font-mono text-xs text-[#EF4444]"
+          className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-[#F43F5E]"
         >
           {simulationError}
         </p>
@@ -289,17 +324,17 @@ export function InputCommandPane({
         type="button"
         onClick={onRunSimulation}
         disabled={isSimulating}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#22D3EE] px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#050507] shadow-md shadow-[#22D3EE]/15 transition-all hover:bg-[#38BDF8] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F8FAFC] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C0D12]"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 px-5 py-3.5 text-sm font-bold tracking-tight text-white shadow-lg shadow-indigo-500/25 transition-all hover:brightness-110 hover:shadow-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111520]"
       >
         {isSimulating ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Simulating Blast Radius & Chaos Vectors...
+            Analyzing Impact & Edge Cases...
           </>
         ) : (
           <>
             <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-            Run BlastRadius Simulation
+            Run Impact Simulation
           </>
         )}
       </button>

@@ -10,21 +10,22 @@ const config: Config = {
     extend: {
       colors: {
         obsidian: {
-          canvas: "#050507",
-          card: "#0C0D12",
-          elevated: "#12141C",
-          border: "#1E2028",
+          canvas: "#080A0F",
+          card: "#111520",
+          elevated: "#161C2B",
+          border: "#1E2638",
         },
         accent: {
-          cyan: "#22D3EE",
+          cyan: "#38BDF8",
+          violet: "#A78BFA",
           emerald: "#10B981",
           amber: "#F59E0B",
-          crimson: "#EF4444",
+          rose: "#F43F5E",
         },
       },
       fontFamily: {
         sans: [
-          "Inter",
+          "var(--font-sans)",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",
@@ -33,8 +34,7 @@ const config: Config = {
           "sans-serif",
         ],
         mono: [
-          "JetBrains Mono",
-          "Geist Mono",
+          "var(--font-mono)",
           "ui-monospace",
           "SFMono-Regular",
           "Menlo",

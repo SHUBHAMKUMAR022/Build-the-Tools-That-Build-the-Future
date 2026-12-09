@@ -16,7 +16,7 @@ describe("LifecycleTabs accessibility and interaction", () => {
     sourceLabel: scenario.title,
   });
 
-  it("renders WAI-ARIA tablist and supports Left/Right/End/Home keyboard navigation", () => {
+  it("renders simplified WAI-ARIA tablist and supports Left/Right/End/Home keyboard navigation", () => {
     render(<LifecycleTabs result={result} submittedCode={scenario.afterCode} />);
 
     const tablist = screen.getByRole("tablist", {
@@ -26,24 +26,33 @@ describe("LifecycleTabs accessibility and interaction", () => {
 
     const tabs = screen.getAllByRole("tab");
     expect(tabs).toHaveLength(5);
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      "Impact Map",
+      "Bug & Exploit Tests",
+      "Auto-Fix Diff",
+      "Unit Tests",
+      "Readiness Check",
+    ]);
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
 
-    // ArrowRight moves to Adversarial Chaos Fuzzer
+    // ArrowRight moves to Bug & Exploit Tests
     fireEvent.keyDown(tabs[0], { key: "ArrowRight" });
     expect(tabs[1]).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText(/Adversarial Chaos & Edge-Case Payloads/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Edge-Case & Security Exploits/i)
+    ).toBeInTheDocument();
 
-    // End jumps to Production Readiness
+    // End jumps to Readiness Check
     fireEvent.keyDown(tabs[1], { key: "End" });
     expect(tabs[4]).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText(/Production Readiness Audit/i)).toBeInTheDocument();
+    expect(screen.getByText(/Production Readiness Check/i)).toBeInTheDocument();
 
-    // Home returns to Blast Radius Map
+    // Home returns to Impact Map
     fireEvent.keyDown(tabs[4], { key: "Home" });
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
   });
 
-  it("renders TelemetryHeader with RiskGauge, gate badge, and Demo Mode pill", () => {
+  it("renders TelemetryHeader with RiskGauge, step badge, gate badge, and Demo Mode pill", () => {
     render(
       <TelemetryHeader
         result={result}
@@ -52,6 +61,9 @@ describe("LifecycleTabs accessibility and interaction", () => {
       />
     );
 
+    expect(
+      screen.getByText("2. Review AI Impact Report")
+    ).toBeInTheDocument();
     expect(screen.getByText("BLOCK DEPLOY")).toBeInTheDocument();
     expect(screen.getByText("Demo Mode")).toBeInTheDocument();
     expect(

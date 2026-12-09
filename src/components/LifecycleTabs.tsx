@@ -31,23 +31,23 @@ interface TabDefinition {
 }
 
 const TABS: readonly TabDefinition[] = [
-  { key: "blast", label: "Blast Radius Map", Icon: Activity },
-  { key: "chaos", label: "Adversarial Chaos Fuzzer", Icon: Bug },
-  { key: "patch", label: "Self-Healing Patch", Icon: GitCompare },
-  { key: "tests", label: "Regression Test Suite", Icon: TestTube2 },
-  { key: "checklist", label: "Production Readiness", Icon: ClipboardCheck },
+  { key: "blast", label: "Impact Map", Icon: Activity },
+  { key: "chaos", label: "Bug & Exploit Tests", Icon: Bug },
+  { key: "patch", label: "Auto-Fix Diff", Icon: GitCompare },
+  { key: "tests", label: "Unit Tests", Icon: TestTube2 },
+  { key: "checklist", label: "Readiness Check", Icon: ClipboardCheck },
 ] as const;
 
 function getSeverityBadgeClasses(severity: SeverityLevel): string {
   switch (severity) {
     case "CRITICAL":
-      return "border-[#EF4444]/40 bg-[#EF4444]/15 text-[#EF4444]";
+      return "border-rose-500/30 bg-rose-500/10 text-[#F43F5E]";
     case "HIGH":
-      return "border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#F59E0B]";
+      return "border-amber-500/30 bg-amber-500/10 text-[#F59E0B]";
     case "MEDIUM":
-      return "border-[#22D3EE]/40 bg-[#22D3EE]/15 text-[#22D3EE]";
+      return "border-sky-400/30 bg-sky-400/10 text-[#38BDF8]";
     case "LOW":
-      return "border-[#10B981]/40 bg-[#10B981]/15 text-[#10B981]";
+      return "border-emerald-500/30 bg-emerald-500/10 text-[#10B981]";
   }
 }
 
@@ -94,13 +94,13 @@ export function LifecycleTabs({ result, submittedCode }: LifecycleTabsProps) {
   return (
     <section
       aria-label="Engineering Lifecycle Inspection Studio"
-      className="rounded-xl border border-[#1E2028] bg-[#0C0D12] shadow-lg shadow-black/40"
+      className="rounded-2xl border border-[#1E2638] bg-[#111520] shadow-xl shadow-black/30"
     >
       {/* WAI-ARIA Tablist */}
       <div
         role="tablist"
         aria-label="Engineering Lifecycle Tabs"
-        className="flex flex-wrap gap-1 border-b border-[#1E2028] bg-[#050507]/60 p-2"
+        className="flex flex-wrap gap-1.5 border-b border-[#1E2638] bg-[#0B0E17]/70 p-2.5"
       >
         {TABS.map((tab, index) => {
           const isSelected = activeTab === tab.key;
@@ -119,13 +119,13 @@ export function LifecycleTabs({ result, submittedCode }: LifecycleTabsProps) {
               tabIndex={isSelected ? 0 : -1}
               onClick={() => setActiveTab(tab.key)}
               onKeyDown={(e) => handleTabKeyDown(e, index)}
-              className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 font-mono text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] ${
+              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:text-sm ${
                 isSelected
-                  ? "border border-[#22D3EE]/50 bg-[#12141C] text-[#22D3EE] shadow-sm"
-                  : "border border-transparent text-[#94A3B8] hover:bg-[#0C0D12] hover:text-[#F8FAFC]"
+                  ? "border border-sky-400/40 bg-sky-400/10 text-[#38BDF8] shadow-sm"
+                  : "border border-transparent text-[#94A3B8] hover:bg-[#161C2B] hover:text-[#F8FAFC]"
               }`}
             >
-              <TabIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              <TabIcon className="h-4 w-4" aria-hidden="true" />
               <span>{tab.label}</span>
             </button>
           );
@@ -138,22 +138,22 @@ export function LifecycleTabs({ result, submittedCode }: LifecycleTabsProps) {
         id={activePanelId}
         aria-labelledby={activeTabId}
         tabIndex={0}
-        className="p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#22D3EE]"
+        className="p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#38BDF8]"
       >
         {activeTab === "blast" && (
-          <div className="space-y-5">
+          <div className="space-y-6">
             <MermaidDiagram chart={result.mermaidGraph} />
 
             {/* Impacted Services */}
-            <div className="space-y-2">
-              <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-                Impacted Downstream Services
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-bold tracking-tight text-[#F8FAFC]">
+                Affected Systems & Services
               </h3>
               <div className="flex flex-wrap gap-2">
                 {result.summary.impactedServices.map((svc) => (
                   <span
                     key={svc}
-                    className="rounded-md border border-[#1E2028] bg-[#050507] px-2.5 py-1 font-mono text-xs text-[#F8FAFC]"
+                    className="rounded-lg border border-[#1E2638] bg-[#0B0E17] px-3 py-1.5 text-xs font-medium text-[#F8FAFC]"
                   >
                     {svc}
                   </span>
@@ -163,38 +163,41 @@ export function LifecycleTabs({ result, submittedCode }: LifecycleTabsProps) {
 
             {/* Breaking Changes */}
             <div className="space-y-3">
-              <h3 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-                <FileWarning className="h-4 w-4 text-[#EF4444]" aria-hidden="true" />
-                Detected Breaking Changes ({result.breakingChanges.length})
+              <h3 className="flex items-center gap-2 text-sm font-bold tracking-tight text-[#F8FAFC]">
+                <FileWarning
+                  className="h-4 w-4 text-[#F43F5E]"
+                  aria-hidden="true"
+                />
+                Breaking Changes ({result.breakingChanges.length})
               </h3>
 
               {result.breakingChanges.length === 0 ? (
-                <div className="rounded-lg border border-[#10B981]/30 bg-[#10B981]/5 p-4 font-mono text-xs text-[#10B981]">
-                  No breaking contract or behavioral regressions detected.
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm font-medium text-[#10B981]">
+                  No breaking changes or contract regressions detected.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-3">
+                <div className="grid grid-cols-1 gap-3.5">
                   {result.breakingChanges.map((item) => (
                     <article
                       key={item.id}
-                      className="rounded-xl border border-[#1E2028] bg-[#050507] p-4"
+                      className="rounded-xl border border-[#1E2638] bg-[#0B0E17] p-5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="text-sm font-semibold text-[#F8FAFC]">
+                        <h4 className="text-base font-bold tracking-tight text-[#F8FAFC]">
                           {item.title}
                         </h4>
                         <span
-                          className={`rounded border px-2 py-0.5 font-mono text-[10px] font-bold ${getSeverityBadgeClasses(
+                          className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${getSeverityBadgeClasses(
                             item.severity
                           )}`}
                         >
                           {item.severity}
                         </span>
                       </div>
-                      <p className="mt-1 font-mono text-xs text-[#22D3EE]">
+                      <p className="mt-1.5 font-mono text-xs text-[#38BDF8]">
                         {item.component}
                       </p>
-                      <p className="mt-2 text-xs leading-relaxed text-[#94A3B8]">
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
                         {item.impact}
                       </p>
                     </article>
@@ -206,36 +209,35 @@ export function LifecycleTabs({ result, submittedCode }: LifecycleTabsProps) {
         )}
 
         {activeTab === "chaos" && (
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-                Adversarial Chaos & Edge-Case Payloads (
-                {result.chaosExploits.length})
+              <h3 className="text-sm font-bold tracking-tight text-[#F8FAFC]">
+                Edge-Case & Security Exploits ({result.chaosExploits.length})
               </h3>
             </div>
 
             {result.chaosExploits.length === 0 ? (
-              <div className="rounded-lg border border-[#10B981]/30 bg-[#10B981]/5 p-4 font-mono text-xs text-[#10B981]">
-                No exploitable chaos inputs identified.
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm font-medium text-[#10B981]">
+                No exploitable edge-case inputs identified.
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-3">
+              <div className="grid grid-cols-1 gap-4">
                 {result.chaosExploits.map((exploit) => (
                   <article
                     key={exploit.id}
-                    className="rounded-xl border border-[#1E2028] bg-[#050507] p-4"
+                    className="rounded-xl border border-[#1E2638] bg-[#0B0E17] p-5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="text-sm font-semibold text-[#F8FAFC]">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h4 className="text-base font-bold tracking-tight text-[#F8FAFC]">
                           {exploit.title}
                         </h4>
-                        <span className="rounded border border-[#1E2028] bg-[#0C0D12] px-2 py-0.5 font-mono text-[10px] text-[#94A3B8]">
+                        <span className="rounded-md border border-violet-400/25 bg-violet-400/10 px-2.5 py-0.5 text-xs font-medium text-[#A78BFA]">
                           {exploit.category}
                         </span>
                       </div>
                       <span
-                        className={`rounded border px-2 py-0.5 font-mono text-[10px] font-bold ${getSeverityBadgeClasses(
+                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${getSeverityBadgeClasses(
                           exploit.severity
                         )}`}
                       >
@@ -243,20 +245,20 @@ export function LifecycleTabs({ result, submittedCode }: LifecycleTabsProps) {
                       </span>
                     </div>
 
-                    <div className="mt-3 space-y-2">
+                    <div className="mt-4 space-y-3">
                       <div>
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8]">
-                          Malicious / Edge Input
+                        <span className="text-xs font-semibold text-[#94A3B8]">
+                          Test Input
                         </span>
-                        <pre className="mt-1 overflow-x-auto rounded-lg border border-[#1E2028] bg-[#0C0D12] p-2.5 font-mono text-xs text-[#F59E0B]">
+                        <pre className="mt-1.5 overflow-x-auto rounded-xl border border-[#1E2638] bg-[#111520] p-3 font-mono text-xs text-[#F59E0B]">
                           <code>{exploit.maliciousInput}</code>
                         </pre>
                       </div>
                       <div>
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8]">
-                          Expected Failure Behavior
+                        <span className="text-xs font-semibold text-[#94A3B8]">
+                          What Goes Wrong
                         </span>
-                        <p className="mt-1 text-xs leading-relaxed text-[#CBD5E1]">
+                        <p className="mt-1 text-sm leading-relaxed text-[#CBD5E1]">
                           {exploit.expectedBehavior}
                         </p>
                       </div>
@@ -276,17 +278,17 @@ export function LifecycleTabs({ result, submittedCode }: LifecycleTabsProps) {
         )}
 
         {activeTab === "tests" && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1E2028] bg-[#050507] px-4 py-2.5">
-              <div className="flex items-center gap-2">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1E2638] bg-[#0B0E17] px-4 py-3">
+              <div className="flex items-center gap-2.5">
                 <TestTube2
-                  className="h-4 w-4 text-[#22D3EE]"
+                  className="h-4 w-4 text-[#38BDF8]"
                   aria-hidden="true"
                 />
-                <span className="font-mono text-xs font-semibold text-[#F8FAFC]">
-                  Generated Regression & Chaos Suite
+                <span className="text-sm font-bold tracking-tight text-[#F8FAFC]">
+                  Generated Unit Tests
                 </span>
-                <span className="rounded border border-[#22D3EE]/30 bg-[#22D3EE]/10 px-2 py-0.5 font-mono text-[10px] text-[#22D3EE]">
+                <span className="rounded-md border border-sky-400/30 bg-sky-400/10 px-2.5 py-0.5 font-mono text-xs font-medium text-[#38BDF8]">
                   {result.testFramework}
                 </span>
               </div>
@@ -294,7 +296,7 @@ export function LifecycleTabs({ result, submittedCode }: LifecycleTabsProps) {
               <button
                 type="button"
                 onClick={handleCopyTests}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#22D3EE]/40 bg-[#22D3EE]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#22D3EE] transition-colors hover:bg-[#22D3EE]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-400/10 px-3.5 py-1.5 text-xs font-semibold text-[#38BDF8] transition-colors hover:bg-sky-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
               >
                 {copiedTests ? (
                   <>
@@ -307,50 +309,50 @@ export function LifecycleTabs({ result, submittedCode }: LifecycleTabsProps) {
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copy Test Suite</span>
+                    <span>Copy Tests</span>
                   </>
                 )}
               </button>
             </div>
 
-            <pre className="overflow-x-auto rounded-xl border border-[#1E2028] bg-[#050507] p-4 font-mono text-xs leading-relaxed text-[#E2E8F0]">
+            <pre className="overflow-x-auto rounded-xl border border-[#1E2638] bg-[#0B0E17] p-5 font-mono text-xs leading-relaxed text-[#E2E8F0]">
               <code>{result.regressionTests}</code>
             </pre>
           </div>
         )}
 
         {activeTab === "checklist" && (
-          <div className="space-y-3">
-            <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-              Production Readiness Audit
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold tracking-tight text-[#F8FAFC]">
+              Production Readiness Check
             </h3>
 
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {result.checklist.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-xl border border-[#1E2028] bg-[#050507] p-4"
+                  className="rounded-xl border border-[#1E2638] bg-[#0B0E17] p-5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="rounded border border-[#1E2028] bg-[#0C0D12] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#94A3B8]">
+                    <span className="rounded-md border border-[#1E2638] bg-[#111520] px-2.5 py-1 text-xs font-semibold text-[#94A3B8]">
                       {item.category}
                     </span>
                     {item.passed ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#10B981]/40 bg-[#10B981]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#10B981]">
-                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#10B981]">
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                         PASS
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#EF4444]/40 bg-[#EF4444]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#EF4444]">
-                        <XCircle className="h-3 w-3" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#F43F5E]">
+                        <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         FAIL
                       </span>
                     )}
                   </div>
-                  <h4 className="mt-2.5 text-sm font-semibold text-[#F8FAFC]">
+                  <h4 className="mt-3 text-base font-bold tracking-tight text-[#F8FAFC]">
                     {item.check}
                   </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#94A3B8]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">
                     {item.details}
                   </p>
                 </article>

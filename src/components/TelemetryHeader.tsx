@@ -31,19 +31,19 @@ function getGateBadgeStyle(status: MergeGateStatus): {
     case "SAFE TO MERGE":
       return {
         classes:
-          "border-[#10B981]/40 bg-[#10B981]/10 text-[#10B981]",
+          "border-emerald-500/30 bg-emerald-500/10 text-[#10B981]",
         Icon: CheckCircle2,
       };
     case "NEEDS REVIEW":
       return {
         classes:
-          "border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#F59E0B]",
+          "border-amber-500/30 bg-amber-500/10 text-[#F59E0B]",
         Icon: AlertTriangle,
       };
     case "BLOCK DEPLOY":
       return {
         classes:
-          "border-[#EF4444]/40 bg-[#EF4444]/10 text-[#EF4444]",
+          "border-rose-500/30 bg-rose-500/10 text-[#F43F5E]",
         Icon: ShieldAlert,
       };
   }
@@ -79,12 +79,28 @@ export function TelemetryHeader({
   return (
     <section
       aria-label="Executive Deployment Telemetry"
-      className="rounded-xl border border-[#1E2028] bg-[#0C0D12] p-5 shadow-lg shadow-black/40"
+      className="rounded-2xl border border-[#1E2638] bg-[#111520] p-6 shadow-xl shadow-black/30"
     >
-      <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex items-start gap-4 sm:items-center">
+      {/* Step 2 Header Bar */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#1E2638] pb-4">
+        <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 text-xs font-semibold tracking-tight text-[#38BDF8]">
+          2. Review AI Impact Report
+        </span>
+
+        <button
+          type="button"
+          onClick={handleExportReport}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#1E2638] bg-[#0B0E17] px-3.5 py-2 text-xs font-semibold text-[#F8FAFC] transition-colors hover:border-[#38BDF8]/60 hover:text-[#38BDF8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+        >
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          Export PR Report (.md)
+        </button>
+      </div>
+
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
           <RiskGauge score={summary.riskScore} />
-          <div className="min-w-0 flex-1 space-y-2">
+          <div className="min-w-0 flex-1 space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold tracking-wide ${gateClasses}`}
@@ -95,64 +111,53 @@ export function TelemetryHeader({
 
               {result.mode === "demo" ? (
                 <span
-                  className="inline-flex items-center gap-1 rounded-full border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-2.5 py-1 font-mono text-[11px] font-medium text-[#F59E0B]"
+                  className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-[#F59E0B]"
                   title="GEMINI_API_KEY is not configured; using deterministic scenario-aware simulation"
                 >
                   <Sparkles className="h-3 w-3" aria-hidden="true" />
                   Demo Mode
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#22D3EE]/30 bg-[#22D3EE]/10 px-2.5 py-1 font-mono text-[11px] font-medium text-[#22D3EE]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/30 bg-violet-400/10 px-2.5 py-1 text-xs font-medium text-[#A78BFA]">
                   <Sparkles className="h-3 w-3" aria-hidden="true" />
                   Live Gemini ({result.modelUsed})
                 </span>
               )}
             </div>
 
-            <h2 className="text-base font-semibold leading-snug text-[#F8FAFC] sm:text-lg">
+            <h2 className="text-lg font-bold leading-snug tracking-tight text-[#F8FAFC]">
               {summary.headline}
             </h2>
-            <p className="text-xs leading-relaxed text-[#94A3B8] sm:text-sm">
+            <p className="text-sm leading-relaxed text-[#94A3B8]">
               {summary.executiveSummary}
             </p>
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-col items-stretch gap-3 sm:flex-row xl:flex-col xl:items-end">
-          <button
-            type="button"
-            onClick={handleExportReport}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#1E2028] bg-[#12141C] px-3.5 py-2 font-mono text-xs font-medium text-[#F8FAFC] transition-colors hover:border-[#22D3EE]/60 hover:text-[#22D3EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            Export PR Report (.md)
-          </button>
-
-          <div className="grid grid-cols-3 gap-2 font-mono">
-            <div className="rounded-lg border border-[#1E2028] bg-[#050507] px-3 py-2 text-center">
-              <div className="text-sm font-bold text-[#EF4444]">
-                {breakingChanges.length}
-              </div>
-              <div className="text-[10px] uppercase tracking-wider text-[#94A3B8]">
-                Breaking
-              </div>
+        <div className="grid shrink-0 grid-cols-3 gap-2.5 font-mono">
+          <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-3.5 py-2.5 text-center">
+            <div className="text-base font-bold text-[#F43F5E]">
+              {breakingChanges.length}
             </div>
-            <div className="rounded-lg border border-[#1E2028] bg-[#050507] px-3 py-2 text-center">
-              <div className="text-sm font-bold text-[#F59E0B]">
-                {chaosExploits.length}
-              </div>
-              <div className="text-[10px] uppercase tracking-wider text-[#94A3B8]">
-                Exploits
-              </div>
+            <div className="font-sans text-[11px] font-medium text-[#94A3B8]">
+              Breaking
             </div>
-            <div className="rounded-lg border border-[#1E2028] bg-[#050507] px-3 py-2 text-center">
-              <div className="inline-flex items-center gap-1 text-sm font-bold text-[#22D3EE]">
-                <FlaskConical className="h-3 w-3" aria-hidden="true" />
-                {passedCount}/{checklist.length}
-              </div>
-              <div className="text-[10px] uppercase tracking-wider text-[#94A3B8]">
-                Checks
-              </div>
+          </div>
+          <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-3.5 py-2.5 text-center">
+            <div className="text-base font-bold text-[#F59E0B]">
+              {chaosExploits.length}
+            </div>
+            <div className="font-sans text-[11px] font-medium text-[#94A3B8]">
+              Exploits
+            </div>
+          </div>
+          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3.5 py-2.5 text-center">
+            <div className="inline-flex items-center gap-1 text-base font-bold text-[#10B981]">
+              <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+              {passedCount}/{checklist.length}
+            </div>
+            <div className="font-sans text-[11px] font-medium text-[#94A3B8]">
+              Checks
             </div>
           </div>
         </div>

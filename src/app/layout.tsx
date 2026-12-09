@@ -1,10 +1,25 @@
 import type { Metadata } from "next";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "BlastRadius AI — Pre-Deployment Impact, Chaos Testing & Self-Healing Studio",
   description:
-    "Obsidian-themed pre-deployment blast radius analyzer, adversarial chaos fuzzer, and self-healing code studio powered by Google Gemini.",
+    "Catch breaking changes, security flaws, and edge-case bugs before you deploy.",
 };
 
 export default function RootLayout({
@@ -13,8 +28,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#050507] text-[#F8FAFC] antialiased selection:bg-[#22D3EE]/25 selection:text-[#F8FAFC]">
+    <html
+      lang="en"
+      className={`dark ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="min-h-screen bg-[#080A0F] font-sans text-[#F8FAFC] antialiased selection:bg-sky-400/25 selection:text-[#F8FAFC]">
         {children}
       </body>
     </html>

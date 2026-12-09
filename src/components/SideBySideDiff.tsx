@@ -14,8 +14,8 @@ interface SideBySideDiffProps {
 export function SideBySideDiff({
   originalCode,
   healedCode,
-  originalLabel = "Submitted Code",
-  healedLabel = "AI Self-Healing Patch",
+  originalLabel = "Your Code",
+  healedLabel = "Recommended Fix",
 }: SideBySideDiffProps) {
   const [copied, setCopied] = useState(false);
 
@@ -35,17 +35,17 @@ export function SideBySideDiff({
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1E2028] bg-[#050507] px-4 py-2.5">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1E2638] bg-[#0B0E17] px-4 py-3">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#F8FAFC]">
-            <GitCompare className="h-4 w-4 text-[#22D3EE]" aria-hidden="true" />
-            Side-by-Side Hardening Diff
+          <span className="inline-flex items-center gap-2 text-sm font-bold tracking-tight text-[#F8FAFC]">
+            <GitCompare className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
+            Before vs. Recommended Fix
           </span>
-          <span className="rounded bg-[#10B981]/15 px-2 py-0.5 font-mono text-[11px] font-medium text-[#10B981]">
+          <span className="rounded-md bg-emerald-500/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#10B981]">
             +{stats.added} added
           </span>
-          <span className="rounded bg-[#EF4444]/15 px-2 py-0.5 font-mono text-[11px] font-medium text-[#EF4444]">
+          <span className="rounded-md bg-rose-500/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#F43F5E]">
             -{stats.removed} removed
           </span>
         </div>
@@ -53,36 +53,36 @@ export function SideBySideDiff({
         <button
           type="button"
           onClick={handleCopyPatch}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#22D3EE]/40 bg-[#22D3EE]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#22D3EE] transition-colors hover:bg-[#22D3EE]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-400/10 px-3.5 py-1.5 text-xs font-semibold text-[#38BDF8] transition-colors hover:bg-sky-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
         >
           {copied ? (
             <>
               <Check className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
-              <span className="text-[#10B981]">Copied Patch</span>
+              <span className="text-[#10B981]">Copied Fix</span>
             </>
           ) : (
             <>
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Copy Patch</span>
+              <span>Copy Fix</span>
             </>
           )}
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-[#1E2028] bg-[#050507]">
+      <div className="overflow-x-auto rounded-xl border border-[#1E2638] bg-[#0B0E17]">
         <table className="w-full min-w-[720px] border-collapse font-mono text-xs">
           <thead>
-            <tr className="border-b border-[#1E2028] bg-[#0C0D12] text-left text-[11px] uppercase tracking-wider text-[#94A3B8]">
-              <th className="w-10 border-r border-[#1E2028] px-2 py-2 text-right">
+            <tr className="border-b border-[#1E2638] bg-[#111520] text-left font-sans text-xs font-semibold text-[#94A3B8]">
+              <th className="w-10 border-r border-[#1E2638] px-2.5 py-2.5 text-right font-mono">
                 #
               </th>
-              <th className="w-1/2 border-r border-[#1E2028] px-3 py-2 text-[#EF4444]">
+              <th className="w-1/2 border-r border-[#1E2638] px-3.5 py-2.5 text-[#F43F5E]">
                 {originalLabel}
               </th>
-              <th className="w-10 border-r border-[#1E2028] px-2 py-2 text-right">
+              <th className="w-10 border-r border-[#1E2638] px-2.5 py-2.5 text-right font-mono">
                 #
               </th>
-              <th className="w-1/2 px-3 py-2 text-[#10B981]">
+              <th className="w-1/2 px-3.5 py-2.5 text-[#10B981]">
                 {healedLabel}
               </th>
             </tr>
@@ -91,36 +91,36 @@ export function SideBySideDiff({
             {rows.map((row, idx) => {
               const leftBg =
                 row.left.kind === "removed"
-                  ? "bg-[#EF4444]/10 text-[#FCA5A5]"
+                  ? "bg-rose-500/10 text-rose-200"
                   : row.left.kind === "empty"
-                    ? "bg-[#08090C] text-[#475569]"
+                    ? "bg-[#080A0F] text-[#475569]"
                     : "text-[#CBD5E1]";
 
               const rightBg =
                 row.right.kind === "added"
-                  ? "bg-[#10B981]/10 text-[#6EE7B7]"
+                  ? "bg-emerald-500/10 text-emerald-200"
                   : row.right.kind === "empty"
-                    ? "bg-[#08090C] text-[#475569]"
+                    ? "bg-[#080A0F] text-[#475569]"
                     : "text-[#CBD5E1]";
 
               return (
                 <tr
                   key={idx}
-                  className="border-b border-[#1E2028]/50 last:border-b-0"
+                  className="border-b border-[#1E2638]/50 last:border-b-0"
                 >
-                  <td className="select-none border-r border-[#1E2028] px-2 py-0.5 text-right text-[11px] text-[#64748B]">
+                  <td className="select-none border-r border-[#1E2638] px-2.5 py-1 text-right text-[11px] text-[#64748B]">
                     {row.left.lineNumber ?? ""}
                   </td>
                   <td
-                    className={`border-r border-[#1E2028] px-3 py-0.5 whitespace-pre ${leftBg}`}
+                    className={`border-r border-[#1E2638] px-3.5 py-1 whitespace-pre ${leftBg}`}
                   >
                     {row.left.kind === "removed" ? "- " : "  "}
                     {row.left.content}
                   </td>
-                  <td className="select-none border-r border-[#1E2028] px-2 py-0.5 text-right text-[11px] text-[#64748B]">
+                  <td className="select-none border-r border-[#1E2638] px-2.5 py-1 text-right text-[11px] text-[#64748B]">
                     {row.right.lineNumber ?? ""}
                   </td>
-                  <td className={`px-3 py-0.5 whitespace-pre ${rightBg}`}>
+                  <td className={`px-3.5 py-1 whitespace-pre ${rightBg}`}>
                     {row.right.kind === "added" ? "+ " : "  "}
                     {row.right.content}
                   </td>

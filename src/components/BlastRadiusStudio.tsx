@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Cpu, ShieldAlert, Terminal } from "lucide-react";
+import { ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import { InputCommandPane } from "@/components/InputCommandPane";
 import { LifecycleTabs } from "@/components/LifecycleTabs";
 import { TelemetryHeader } from "@/components/TelemetryHeader";
@@ -205,53 +205,53 @@ export function BlastRadiusStudio({
   };
 
   return (
-    <div className="obsidian-glow min-h-screen bg-[#050507]">
+    <div className="slate-ambient-glow min-h-screen bg-[#080A0F]">
       {/* Accessible Live Status Announcements */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {liveAnnouncement}
       </div>
 
       {/* Top Navigation & Brand Header */}
-      <header className="border-b border-[#1E2028] bg-[#050507]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#22D3EE]/40 bg-[#22D3EE]/10 text-[#22D3EE]">
+      <header className="border-b border-[#1E2638] bg-[#080A0F]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500/20 via-violet-500/20 to-cyan-500/20 text-[#38BDF8] ring-1 ring-inset ring-sky-400/30">
               <ShieldAlert className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-[#F8FAFC] sm:text-lg">
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-lg font-extrabold tracking-tight text-[#F8FAFC] sm:text-xl">
                   BlastRadius AI
                 </h1>
-                <span className="rounded border border-[#1E2028] bg-[#0C0D12] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#22D3EE]">
-                  v1.0 Studio
+                <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#38BDF8]">
+                  Pre-Deploy Studio
                 </span>
               </div>
-              <p className="text-xs text-[#94A3B8]">
-                Pre-Deployment Impact, Chaos Testing & Self-Healing Code Studio
+              <p className="mt-0.5 text-sm text-[#94A3B8]">
+                Catch breaking changes, security flaws, and edge-case bugs before you deploy.
               </p>
             </div>
           </div>
 
           <nav
             aria-label="Studio status badges"
-            className="flex flex-wrap items-center gap-2 font-mono text-[11px]"
+            className="flex flex-wrap items-center gap-2 text-xs font-medium"
           >
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#1E2028] bg-[#0C0D12] px-2.5 py-1 text-[#94A3B8]">
-              <Cpu className="h-3.5 w-3.5 text-[#22D3EE]" aria-hidden="true" />
-              Server-Side Gemini Pipeline
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1E2638] bg-[#111520] px-3 py-1.5 text-[#94A3B8]">
+              <Sparkles className="h-3.5 w-3.5 text-[#A78BFA]" aria-hidden="true" />
+              Gemini Impact Analysis
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#1E2028] bg-[#0C0D12] px-2.5 py-1 text-[#94A3B8]">
-              <Terminal className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
-              SSRF & XSS Hardened
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-[#10B981]">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Security Hardened
             </span>
           </nav>
         </div>
       </header>
 
       {/* Split-Pane Command Center */}
-      <main className="mx-auto max-w-[1480px] px-4 py-6 sm:px-6">
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <main className="mx-auto max-w-[1480px] px-4 py-7 sm:px-6">
+        <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <InputCommandPane
               inputMode={inputMode}

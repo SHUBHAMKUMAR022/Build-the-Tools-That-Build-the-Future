@@ -130,39 +130,39 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
   const showingFallback = showTextFallback || renderFailed;
 
   return (
-    <div className="rounded-xl border border-[#1E2028] bg-[#050507] p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#1E2028] pb-3">
+    <div className="rounded-xl border border-[#1E2638] bg-[#0B0E17] p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#1E2638] pb-3.5">
         <div className="flex items-center gap-2">
-          <GitBranch className="h-4 w-4 text-[#22D3EE]" aria-hidden="true" />
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#F8FAFC]">
-            Dependency & Failure Blast Radius
+          <GitBranch className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
+          <span className="text-sm font-bold tracking-tight text-[#F8FAFC]">
+            Dependency & Impact Flow
           </span>
         </div>
 
         <button
           type="button"
           onClick={() => setShowTextFallback((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#1E2028] bg-[#0C0D12] px-2.5 py-1 font-mono text-[11px] text-[#94A3B8] transition-colors hover:border-[#22D3EE]/50 hover:text-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E2638] bg-[#111520] px-3 py-1.5 text-xs font-medium text-[#94A3B8] transition-colors hover:border-[#38BDF8]/50 hover:text-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
         >
           <ListTree className="h-3.5 w-3.5" aria-hidden="true" />
           {showingFallback && !renderFailed
-            ? "Show Interactive Graph"
-            : "Safe Text Fallback"}
+            ? "Show Visual Diagram"
+            : "Text View"}
         </button>
       </div>
 
       {showingFallback ? (
-        <div className="space-y-2 rounded-lg border border-[#1E2028] bg-[#0C0D12] p-3">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#94A3B8]">
+        <div className="space-y-2.5 rounded-xl border border-[#1E2638] bg-[#111520] p-4">
+          <p className="text-xs font-semibold text-[#94A3B8]">
             {renderFailed
-              ? "Graph Fallback View (Sanitized Dependency Flow)"
+              ? "Text Flow Fallback"
               : "Structured Dependency Flow"}
           </p>
-          <ul className="space-y-1.5 font-mono text-xs text-[#F8FAFC]">
+          <ul className="space-y-2 font-mono text-xs text-[#F8FAFC]">
             {textFallbackLines.map((line, index) => (
               <li
                 key={`${index}-${line.slice(0, 20)}`}
-                className="rounded border border-[#1E2028]/80 bg-[#050507] px-2.5 py-1.5 text-[#22D3EE]"
+                className="rounded-lg border border-[#1E2638] bg-[#0B0E17] px-3 py-2 text-[#38BDF8]"
               >
                 {line}
               </li>
@@ -172,8 +172,8 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
       ) : (
         <div className="relative min-h-[220px] overflow-x-auto">
           {isRendering && (
-            <div className="flex h-[220px] items-center justify-center font-mono text-xs text-[#94A3B8]">
-              Rendering Blast Radius topology...
+            <div className="flex h-[220px] items-center justify-center text-sm text-[#94A3B8]">
+              Rendering impact diagram...
             </div>
           )}
           <div

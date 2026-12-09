@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { parseBoundedJsonRequest } from "@/lib/api-security";
 import {
   GITHUB_FETCH_TIMEOUT_MS,
   GITHUB_RATE_LIMIT,
   GITHUB_WINDOW_MS,
   MAX_CODE_BYTES,
+  MAX_GITHUB_REQUEST_BYTES,
 } from "@/lib/constants";
 import { checkRateLimit, getClientIdentifier } from "@/lib/rate-limit";
 import { validateGitHubRawUrl } from "@/lib/validation";
@@ -30,7 +32,7 @@ function inferLanguageFromUrl(url: string): SupportedLanguage | null {
 /**
  * POST /api/fetch-github
  * SSRF-hardened endpoint that fetches a public source file exclusively from
- * https://raw.githubusercontent.com/ with strict rate limiting and size caps.
+ * https://raw.githubusercontent.com/ with Content-Type, rate limiting, and size caps.
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const clientId = getClientIdentifier(req);
@@ -56,27 +58,29 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid JSON request body." },
-      { status: 400 }
-    );
+  const parsedBody = await parseBoundedJsonRequest(
+    req,
+    MAX_GITHUB_REQUEST_BYTES
+  );
+  if (!parsedBody.ok) {
+    return parsedBody.response;
   }
 
+  const body = parsedBody.data;
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return NextResponse.json(
       { error: "Request body must be a JSON object." },
-      { status: 400 }
+      { status: 400, headers: { "Cache-Control": "no-store" } }
     );
   }
 
   const rawUrl = (body as Record<string, unknown>).url;
   const validation = validateGitHubRawUrl(rawUrl);
   if (!validation.valid) {
-    return NextResponse.json({ error: validation.error }, { status: 400 });
+    return NextResponse.json(
+      { error: validation.error },
+      { status: 400, headers: { "Cache-Control": "no-store" } }
+    );
   }
 
   const safeUrl = validation.data;
@@ -96,7 +100,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         {
           error: `GitHub returned HTTP ${upstream.status} when fetching the raw file.`,
         },
-        { status: 502 }
+        { status: 502, headers: { "Cache-Control": "no-store" } }
       );
     }
 
@@ -108,7 +112,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
           {
             error: `Remote file exceeds the ${MAX_CODE_BYTES}-byte safety limit.`,
           },
-          { status: 413 }
+          { status: 413, headers: { "Cache-Control": "no-store" } }
         );
       }
     }
@@ -120,7 +124,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         {
           error: `Remote file exceeds the ${MAX_CODE_BYTES}-byte safety limit.`,
         },
-        { status: 413 }
+        { status: 413, headers: { "Cache-Control": "no-store" } }
       );
     }
 
@@ -148,7 +152,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         error:
           "Unable to fetch raw file from GitHub. Verify the file is public and redirects are not required.",
       },
-      { status: 502 }
+      { status: 502, headers: { "Cache-Control": "no-store" } }
     );
   }
 }

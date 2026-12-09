@@ -16,6 +16,10 @@ export const SUPPORTED_LANGUAGES: readonly SupportedLanguage[] = [
 /** Maximum UTF-8 payload byte size for Before/After code inputs and imported files. */
 export const MAX_CODE_BYTES = 50_000;
 
+/** Maximum raw HTTP JSON body sizes enforced before parsing API requests. */
+export const MAX_SIMULATE_REQUEST_BYTES = 120_000;
+export const MAX_GITHUB_REQUEST_BYTES = 4_096;
+
 /** Maximum allowed URL length for GitHub raw imports. */
 export const MAX_URL_LENGTH = 500;
 

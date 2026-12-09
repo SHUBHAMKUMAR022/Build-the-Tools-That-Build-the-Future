@@ -25,6 +25,13 @@ export function BlastRadiusStudio({
 
   return (
     <div className="slate-ambient-glow min-h-screen bg-[#080A0F]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:border focus:border-sky-400 focus:bg-[#111520] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+      >
+        Skip to main content
+      </a>
+
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {sim.liveAnnouncement}
       </div>
@@ -66,7 +73,11 @@ export function BlastRadiusStudio({
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1480px] px-4 py-7 sm:px-6">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-[1480px] px-4 py-7 focus:outline-none sm:px-6"
+      >
         <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <InputCommandPane

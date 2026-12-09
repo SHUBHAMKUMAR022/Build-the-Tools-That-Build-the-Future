@@ -77,6 +77,20 @@ describe("POST /api/fetch-github", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("rejects non-JSON Content-Type with HTTP 415", async () => {
+    const req = new NextRequest("http://localhost:3000/api/fetch-github", {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain",
+        "x-forwarded-for": "203.0.113.20",
+      },
+      body: "plain text",
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(415);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
+
   it("rejects invalid URLs and malformed JSON with HTTP 400", async () => {
     const badJsonRes = await POST(makeFetchRequest("{broken"));
     expect(badJsonRes.status).toBe(400);

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { POST } from "@/app/api/simulate/route";
+import { MAX_SIMULATE_REQUEST_BYTES } from "@/lib/constants";
 import { resetRateLimiterForTests } from "@/lib/rate-limit";
 import { MAX_CODE_BYTES } from "@/lib/validation";
 
@@ -60,6 +61,20 @@ describe("POST /api/simulate", () => {
     expect(data.chaosExploits.length).toBeGreaterThan(0);
   });
 
+  it("rejects non-JSON Content-Type with HTTP 415", async () => {
+    const req = new NextRequest("http://localhost:3000/api/simulate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain",
+        "x-forwarded-for": "203.0.113.10",
+      },
+      body: "plain text",
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(415);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
+
   it("rejects malformed JSON with HTTP 400", async () => {
     const req = makeSimulateRequest("{bad-json");
     const res = await POST(req);
@@ -94,6 +109,14 @@ describe("POST /api/simulate", () => {
     expect(res.status).toBe(400);
     const data = (await res.json()) as { error: string };
     expect(data.error).toMatch(/exceeds maximum size limit/i);
+  });
+
+  it("rejects raw HTTP bodies exceeding MAX_SIMULATE_REQUEST_BYTES with HTTP 413", async () => {
+    const hugeBody = "x".repeat(MAX_SIMULATE_REQUEST_BYTES + 10);
+    const req = makeSimulateRequest(hugeBody);
+    const res = await POST(req);
+    expect(res.status).toBe(413);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 
   it("enforces per-client rate limiting with HTTP 429", async () => {

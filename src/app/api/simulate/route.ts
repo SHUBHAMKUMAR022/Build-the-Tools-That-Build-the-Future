@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SIMULATE_RATE_LIMIT, SIMULATE_WINDOW_MS } from "@/lib/constants";
+import { parseBoundedJsonRequest } from "@/lib/api-security";
+import {
+  MAX_SIMULATE_REQUEST_BYTES,
+  SIMULATE_RATE_LIMIT,
+  SIMULATE_WINDOW_MS,
+} from "@/lib/constants";
 import { runBlastRadiusSimulation } from "@/lib/gemini";
 import { checkRateLimit, getClientIdentifier } from "@/lib/rate-limit";
 import { validateSimulateRequest } from "@/lib/validation";
@@ -8,8 +13,8 @@ export const runtime = "nodejs";
 
 /**
  * POST /api/simulate
- * Validates submitted code/diffs, enforces per-client rate limiting, and runs
- * a server-side Gemini impact & chaos simulation (with Demo Mode fallback).
+ * Validates Content-Type, enforces per-client rate limiting and body size caps,
+ * and runs a server-side Gemini impact & chaos simulation (with Demo Mode fallback).
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const clientId = getClientIdentifier(req);
@@ -23,7 +28,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!rate.allowed) {
     return NextResponse.json(
       {
-        error: "Rate limit exceeded. Please wait before running another simulation.",
+        error:
+          "Rate limit exceeded. Please wait before running another simulation.",
       },
       {
         status: 429,
@@ -37,19 +43,20 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid JSON request body." },
-      { status: 400 }
-    );
+  const parsedBody = await parseBoundedJsonRequest(
+    req,
+    MAX_SIMULATE_REQUEST_BYTES
+  );
+  if (!parsedBody.ok) {
+    return parsedBody.response;
   }
 
-  const validation = validateSimulateRequest(body);
+  const validation = validateSimulateRequest(parsedBody.data);
   if (!validation.valid) {
-    return NextResponse.json({ error: validation.error }, { status: 400 });
+    return NextResponse.json(
+      { error: validation.error },
+      { status: 400, headers: { "Cache-Control": "no-store" } }
+    );
   }
 
   try {
@@ -65,7 +72,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   } catch {
     return NextResponse.json(
       { error: "Failed to execute blast radius simulation." },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }

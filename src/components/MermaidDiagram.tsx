@@ -40,22 +40,40 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
           startOnLoad: false,
           securityLevel: "strict",
           theme: "base",
+          htmlLabels: false,
           themeVariables: {
-            darkMode: true,
             background: "#050507",
-            primaryColor: "#12141C",
+            primaryColor: "#0C0D12",
             primaryTextColor: "#F8FAFC",
             primaryBorderColor: "#22D3EE",
             lineColor: "#22D3EE",
-            secondaryColor: "#0C0D12",
-            tertiaryColor: "#1E2028",
+            secondaryColor: "#11131A",
+            tertiaryColor: "#0C0D12",
+            textColor: "#F8FAFC",
+            nodeTextColor: "#F8FAFC",
             edgeLabelBackground: "#0C0D12",
             fontFamily: "JetBrains Mono, ui-monospace, monospace",
             fontSize: "13px",
           },
+          themeCSS: `
+            .node text, .node tspan, .nodeLabel, .label text, .label tspan {
+              fill: #F8FAFC !important;
+              color: #F8FAFC !important;
+            }
+            .node text, .node .label {
+              text-anchor: middle;
+            }
+            .edgeLabel text, .edgeLabel tspan, .edgeLabel .label text {
+              fill: #F8FAFC !important;
+              color: #F8FAFC !important;
+            }
+          `,
           flowchart: {
-            curve: "basis",
             htmlLabels: false,
+            curve: "basis",
+            padding: 16,
+            nodeSpacing: 40,
+            rankSpacing: 50,
           },
         });
 
@@ -73,6 +91,18 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
         if (!svgElement || svgElement.tagName.toLowerCase() !== "svg") {
           throw new Error("Invalid SVG output");
         }
+
+        const styleEl = doc.createElementNS("http://www.w3.org/2000/svg", "style");
+        styleEl.textContent = `
+          .node text, .node tspan, .nodeLabel, .label text, .label tspan {
+            fill: #F8FAFC !important;
+            color: #F8FAFC !important;
+          }
+          .node text, .node .label {
+            text-anchor: middle;
+          }
+        `;
+        svgElement.prepend(styleEl);
 
         svgElement.setAttribute("class", "mx-auto max-w-full h-auto");
         svgElement.removeAttribute("height");
@@ -148,7 +178,11 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
           )}
           <div
             ref={containerRef}
-            className={isRendering ? "hidden" : "flex justify-center py-2"}
+            className={
+              isRendering
+                ? "hidden"
+                : "mermaid-obsidian flex justify-center py-2"
+            }
             aria-label="Blast radius dependency graph"
           />
         </div>

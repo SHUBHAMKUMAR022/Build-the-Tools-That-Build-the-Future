@@ -40,3 +40,12 @@ body {
     transparent 75%
   );
 }
+
+.mermaid-obsidian svg .node text,
+.mermaid-obsidian svg .node tspan,
+.mermaid-obsidian svg .nodeLabel,
+.mermaid-obsidian svg .label text,
+.mermaid-obsidian svg .label tspan {
+  fill: #f8fafc !important;
+  color: #f8fafc !important;
+}

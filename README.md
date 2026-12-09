@@ -3,18 +3,19 @@
 > **Challenge 4 — Developer Tools & AI Engineering ("Build the Tools That Build the Future")**  
 > An AI-powered Pre-Deployment Impact, Chaos Testing & Self-Healing Code Studio built with **Google Antigravity**, **Next.js (App Router)**, and the **Google Gemini API (`@google/genai`)**.
 
-BlastRadius AI puts AI to work across the **entire software engineering lifecycle**—helping teams catch breaking changes, security exploits, concurrency races, and edge-case bugs **before code reaches production**.
+BlastRadius AI moves AI beyond simple code generation into the **entire software engineering lifecycle**—catching breaking changes, security exploits, concurrency races, and edge-case bugs **before code is merged or deployed**.
 
 ---
 
-## Alignment with Challenge 4 Lifecycle Phases
+## Challenge 4 Alignment Matrix
 
-| Lifecycle Phase | How BlastRadius AI Transforms It |
-| :--- | :--- |
-| **1. Develop** | Inspects `Before` vs. `After` code diffs, single files, or SSRF-validated GitHub raw URLs across **TypeScript, Python, JavaScript, Go, and Java**; synthesizes a **Self-Healing Patch** with a side-by-side red/green diff. |
-| **2. Test** | Runs an **Adversarial Chaos Fuzzer** generating concrete exploit payloads (SQLi, path traversal, AB-BA deadlocks, `alg:none` JWT bypasses, TOCTOU races) and outputs runnable **Vitest / Pytest / `go test` / JUnit 5** regression suites. |
-| **3. Maintain** | Builds an interactive **Mermaid.js Blast Radius Map** highlighting affected callers and breaking contract changes alongside a **Production Readiness Check** across Security, Complexity, Error Handling, and Maintainability. |
-| **4. Deploy** | Computes an animated **Risk Score (0–100)** and **Merge Gatekeeper Verdict** (`SAFE TO MERGE`, `NEEDS REVIEW`, `BLOCK DEPLOY`), exporting a complete **PR Review Report (`.md`)** with a ready-to-paste **GitHub Actions CI/CD Gate** workflow. |
+| Problem Requirement | BlastRadius AI Capability | Exact Source File(s) |
+| :--- | :--- | :--- |
+| **Develop** | Dual-mode diff & single-file editor, SSRF-hardened GitHub raw file import, and interactive **Impact Map** (Mermaid.js dependency graph + breaking-change detection) across TypeScript, Python, JavaScript, Go, and Java. | [InputCommandPane.tsx](src/components/InputCommandPane.tsx), [CodeEditorPanel.tsx](src/components/CodeEditorPanel.tsx), [GithubImportBox.tsx](src/components/GithubImportBox.tsx), [BlastMapTab.tsx](src/components/tabs/BlastMapTab.tsx), [MermaidDiagram.tsx](src/components/MermaidDiagram.tsx) |
+| **Test** | **Adversarial Chaos Fuzzer** synthesizing concrete exploit vectors (SQLi, path traversal, AB-BA deadlocks, `alg:none` JWT bypass, TOCTOU races) plus runnable **Vitest / Pytest / `go test` / JUnit 5** regression test suites. | [ChaosFuzzerTab.tsx](src/components/tabs/ChaosFuzzerTab.tsx), [UnitTestsTab.tsx](src/components/tabs/UnitTestsTab.tsx), [gemini-schema.ts](src/lib/gemini-schema.ts), [scenarios/](src/lib/scenarios/index.ts) |
+| **Maintain** | **Auto-Fix Diff** producing hardened replacement code paired with an exact LCS **Side-by-Side Diff**, plus a 4-category **Readiness Check** (Security, Complexity, Error Handling, Maintainability). | [SideBySideDiff.tsx](src/components/SideBySideDiff.tsx), [diff-lcs.ts](src/lib/diff-lcs.ts), [diff.ts](src/lib/diff.ts), [ReadinessTab.tsx](src/components/tabs/ReadinessTab.tsx) |
+| **Deploy** | Animated **Risk Score (0–100)**, **Merge Gatekeeper Verdict** (`SAFE TO MERGE`, `NEEDS REVIEW`, `BLOCK DEPLOY`), one-click **PR Report (`.md`)** & **CI Gate (`.yml`)** export, plus repository CI automation. | [TelemetryHeader.tsx](src/components/TelemetryHeader.tsx), [RiskGauge.tsx](src/components/RiskGauge.tsx), [report.ts](src/lib/report.ts), [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+| **AI Beyond Code Generation** | Single structured JSON Gemini pass (`@google/genai`) driving all 5 lifecycle views (`Develop → Test → Maintain → Deploy`), backed by deterministic scenario-aware Demo Mode fallback and per-IP rate limiting. | [gemini.ts](src/lib/gemini.ts), [gemini-parser.ts](src/lib/gemini-parser.ts), [simulate/route.ts](src/app/api/simulate/route.ts), [rate-limit.ts](src/lib/rate-limit.ts), [LifecycleBar.tsx](src/components/LifecycleBar.tsx) |
 
 ---
 
@@ -27,47 +28,29 @@ flowchart LR
   Hook -->|"POST /api/simulate\n(Rate-Limited + 50 KB Guard)"| API["Next.js Route Handler"]
   API -->|"GEMINI_API_KEY present"| Gemini["@google/genai\nSingle Structured JSON Call"]
   API -->|"No API key / Fallback"| Demo["Scenario-Aware Demo Engine\n(8 Multi-Language Scenarios)"]
-  Gemini --> Tabs["5 Lifecycle Views + Markdown CI Gate Export"]
+  Gemini --> Tabs["4-Stage Lifecycle Studio + CI Gate Export"]
   Demo --> Tabs
 ```
 
-### Module Structure
+---
 
-```text
-src/
-├── app/
-│   ├── api/
-│   │   ├── fetch-github/route.ts    # SSRF-hardened, rate-limited GitHub raw proxy
-│   │   └── simulate/route.ts        # Rate-limited Gemini / Demo Mode endpoint
-│   ├── globals.css                  # Deep Midnight Slate (#080A0F) theme & Mermaid SVG CSS
-│   ├── layout.tsx                   # Plus Jakarta Sans + JetBrains Mono via next/font/google
-│   └── page.tsx                     # Server-hydrated initial scenario studio
-├── hooks/
-│   └── useBlastRadiusSimulation.ts  # Extracted client simulation, scenario & GitHub state hook
-├── components/
-│   ├── BlastRadiusStudio.tsx        # Responsive split-pane layout & aria-live announcements
-│   ├── GithubImportBox.tsx          # SSRF-allowlisted raw GitHub URL importer
-│   ├── InputCommandPane.tsx         # Dual-mode input controls & language selector
-│   ├── LifecycleTabs.tsx            # WAI-ARIA 5-tab controller (Left/Right/Home/End nav)
-│   ├── MermaidDiagram.tsx           # Sanitized Mermaid.js renderer + text fallback
-│   ├── RiskGauge.tsx                # Animated radial SVG risk gauge (0-100)
-│   ├── ScenarioPicker.tsx           # Scrollable 8-scenario selector with language badges
-│   ├── SideBySideDiff.tsx           # Memoized LCS side-by-side diff viewer
-│   ├── TelemetryHeader.tsx          # Merge gatekeeper, counters & PR report export
-│   └── tabs/                        # Focused tab panels (BlastMap, ChaosFuzzer, UnitTests, Readiness)
-├── lib/
-│   ├── gemini-schema.ts             # Prompt builder & strict JSON response schema
-│   ├── gemini-parser.ts             # Normalized Gemini JSON parser & bounds clamping
-│   ├── gemini.ts                    # Server-only @google/genai client with Demo fallback
-│   ├── diff.ts                      # LCS line-by-line & side-by-side diff algorithm
-│   ├── mermaid.ts                   # Mermaid directive/SVG sanitizer & text fallback
-│   ├── rate-limit.ts                # In-memory per-IP rate limiter for API routes
-│   ├── report.ts                    # Markdown PR report + GitHub Actions gate exporter
-│   ├── validation.ts                # Request size caps, language checks & SSRF validator
-│   └── scenarios/                   # Modular 8-scenario catalog & mock report builders
-└── types/
-    └── analysis.ts                  # Strict TypeScript domain contracts (zero `any`)
+## CI/CD Pipeline Invocation (`curl`)
+
+Engineering teams can call `POST /api/simulate` directly from GitHub Actions or any CI/CD runner to enforce automated pre-deployment gates:
+
+```bash
+verdict=$(curl -sS -X POST "https://your-blastradius-app.vercel.app/api/simulate" \
+  -H "Content-Type: application/json" \
+  -d '{"language":"TypeScript","beforeCode":"","afterCode":"export const total = (p: number, q: number) => p * q;"}' \
+  | jq -r 'if .summary.gateStatus == "BLOCK DEPLOY" then "BLOCK_DEPLOY" elif .summary.gateStatus == "NEEDS REVIEW" then "NEEDS_REVIEW" else "SAFE_TO_MERGE" end')
+
+echo "BlastRadius verdict: $verdict"
+if [ "$verdict" = "BLOCK_DEPLOY" ]; then
+  exit 1
+fi
 ```
+
+You can also click **Copy CI Gate (.yml)** in the studio header to copy a complete `.github/workflows/blastradius-gate.yml` workflow ready for any repository.
 
 ---
 
@@ -86,15 +69,15 @@ src/
 
 ## Google Tools & AI Pipeline
 
-- **Google Antigravity:** Used to design, modularize, harden, and test the full-stack studio.
-- **Google Gemini API (`@google/genai`):** Called strictly server-side in `src/lib/gemini.ts` using a single structured JSON generation request (`responseMimeType: "application/json"` + `responseSchema`).
-- **Resilient Demo Mode:** When `GEMINI_API_KEY` is omitted, `/api/simulate` automatically switches to deterministic scenario-aware Demo Mode (`mode: "demo"`) so every workflow works out of the box.
+- **Google Antigravity:** Used to architect, modularize, harden, and test the full-stack Next.js studio.
+- **Google Gemini API (`@google/genai`):** Called strictly server-side in `src/lib/gemini.ts` using one structured JSON generation request (`responseMimeType: "application/json"` + `responseSchema`).
+- **Resilient Demo Mode:** When `GEMINI_API_KEY` is omitted, `/api/simulate` automatically switches to deterministic scenario-aware Demo Mode (`mode: "demo"`).
 
 ---
 
 ## Security & Accessibility
 
-- **Zero Client Secret Exposure:** `GEMINI_API_KEY` is accessed strictly inside Node.js server routes.
+- **Zero Client Secret Exposure:** `GEMINI_API_KEY` is read strictly inside Node.js server routes.
 - **SSRF Protection & Rate Limiting:** `/api/fetch-github` allowlists only `https://raw.githubusercontent.com/`, disables redirects (`redirect: "error"`), enforces a 50 KB size cap, and applies per-IP rate limiting alongside `/api/simulate`.
 - **XSS & Safe SVG Rendering:** Zero `dangerouslySetInnerHTML`; Mermaid runs with `securityLevel: "strict"`, directive filtering, DOM-parsed SVG sanitization, and security headers in `next.config.ts`.
 - **WCAG AA & Keyboard Accessibility:** Semantic `<header>`, `<nav>`, `<main>`, `<section>` landmarks, `aria-live="polite"` status updates, full WAI-ARIA `tablist`/`tab`/`tabpanel` keyboard navigation, and focusable (`tabIndex={0}`) scrollable code/diff regions.
@@ -103,30 +86,17 @@ src/
 
 ## Local Setup & Verification
 
-### 1. Install Dependencies
-
 ```bash
+# 1. Install dependencies
 npm install
-```
 
-### 2. Configure Environment (Optional for Live Gemini)
-
-```bash
+# 2. Optional: configure live Gemini API key (Demo Mode works without it)
 cp .env.example .env.local
-# Optional: set GEMINI_API_KEY=your_key (leave empty for Demo Mode)
-```
 
-### 3. Run Locally
-
-```bash
+# 3. Run locally
 npm run dev
-```
 
-Open `http://localhost:3000`.
-
-### 4. Verify Typecheck, Lint, Tests & Production Build
-
-```bash
+# 4. Run full verification suite
 npm run typecheck
 npm run lint
 npm test

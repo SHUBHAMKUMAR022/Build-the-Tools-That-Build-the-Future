@@ -5,7 +5,12 @@ export interface ReportMetadata {
   sourceLabel?: string;
 }
 
-const GITHUB_ACTIONS_GATE_SNIPPET = `name: BlastRadius Pre-Deploy Gate
+/**
+ * Generates a ready-to-paste GitHub Actions pre-deployment gatekeeper workflow
+ * that calls POST /api/simulate and blocks merges when verdict === "BLOCK_DEPLOY".
+ */
+export function generateCiGateYaml(language: SupportedLanguage): string {
+  return `name: BlastRadius Pre-Deploy Gate
 
 on:
   pull_request:
@@ -20,15 +25,22 @@ jobs:
         env:
           BLASTRADIUS_URL: \${{ secrets.BLASTRADIUS_URL }}
         run: |
-          STATUS=$(curl -s -X POST "$BLASTRADIUS_URL/api/simulate" \\
+          TARGET_FILE=\$(git diff --name-only origin/\${{ github.base_ref }}...HEAD | head -n 1)
+          if [ -z "$TARGET_FILE" ] || [ ! -f "$TARGET_FILE" ]; then
+            echo "No modified file detected; skipping gate."
+            exit 0
+          fi
+          CODE_JSON=\$(jq -Rs . < "$TARGET_FILE")
+          verdict=\$(curl -sS -X POST "$BLASTRADIUS_URL/api/simulate" \\
             -H "Content-Type: application/json" \\
-            -d '{"language":"TypeScript","beforeCode":"","afterCode":"'"$(jq -Rs . < src/index.ts)"'"}' \\
-            | jq -r '.summary.gateStatus')
-          echo "BlastRadius Gate: $STATUS"
-          if [ "$STATUS" = "BLOCK DEPLOY" ]; then
-            echo "Deployment blocked due to critical blast radius findings."
+            -d "{\\"language\\":\\"${language}\\",\\"beforeCode\\":\\"\\",\\"afterCode\\":$CODE_JSON}" \\
+            | jq -r 'if .summary.gateStatus == "BLOCK DEPLOY" then "BLOCK_DEPLOY" elif .summary.gateStatus == "NEEDS REVIEW" then "NEEDS_REVIEW" else "SAFE_TO_MERGE" end')
+          echo "BlastRadius verdict: $verdict"
+          if [ "$verdict" = "BLOCK_DEPLOY" ]; then
+            echo "::error::Merge blocked due to critical blast radius findings."
             exit 1
           fi`;
+}
 
 /**
  * Generates a clean, GitHub-flavored Markdown PR review report from a SimulationResult,
@@ -147,7 +159,7 @@ export function generateMarkdownReport(
     `## 6. CI/CD Gatekeeper Integration (\`.github/workflows/blastradius-gate.yml\`)`,
     ``,
     `\`\`\`yaml`,
-    GITHUB_ACTIONS_GATE_SNIPPET,
+    generateCiGateYaml(meta.language),
     `\`\`\``,
     ``
   );

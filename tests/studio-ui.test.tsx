@@ -16,8 +16,17 @@ describe("LifecycleTabs accessibility and interaction", () => {
     sourceLabel: scenario.title,
   });
 
-  it("renders simplified WAI-ARIA tablist and supports Left/Right/End/Home keyboard navigation", () => {
+  it("renders simplified WAI-ARIA tablist, 4-stage lifecycle bar, and keyboard navigation", () => {
     render(<LifecycleTabs result={result} submittedCode={scenario.afterCode} />);
+
+    const lifecycleNav = screen.getByRole("navigation", {
+      name: /Engineering Lifecycle Stages/i,
+    });
+    expect(lifecycleNav).toBeInTheDocument();
+    expect(screen.getByText(/Develop:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Test:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Maintain:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Deploy:/i)).toBeInTheDocument();
 
     const tablist = screen.getByRole("tablist", {
       name: /Engineering Lifecycle Tabs/i,
@@ -66,6 +75,9 @@ describe("LifecycleTabs accessibility and interaction", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("BLOCK DEPLOY")).toBeInTheDocument();
     expect(screen.getByText("Demo Mode")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Copy CI Gate/i })
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /Export PR Report/i })
     ).toBeInTheDocument();

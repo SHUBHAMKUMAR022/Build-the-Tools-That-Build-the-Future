@@ -8,6 +8,7 @@ import {
   GitCompare,
   TestTube2,
 } from "lucide-react";
+import { LifecycleBar, type LifecycleTabKey } from "@/components/LifecycleBar";
 import { SideBySideDiff } from "@/components/SideBySideDiff";
 import { BlastMapTab } from "@/components/tabs/BlastMapTab";
 import { ChaosFuzzerTab } from "@/components/tabs/ChaosFuzzerTab";
@@ -21,7 +22,7 @@ interface LifecycleTabsProps {
   submittedCode: string;
 }
 
-type TabKey = "blast" | "chaos" | "patch" | "tests" | "checklist";
+type TabKey = LifecycleTabKey;
 
 interface TabDefinition {
   key: TabKey;
@@ -80,8 +81,10 @@ export function LifecycleTabs({
   return (
     <section
       aria-label="Engineering Lifecycle Inspection Studio"
-      className="rounded-2xl border border-[#1E2638] bg-[#111520] shadow-xl shadow-black/30"
+      className="rounded-2xl border border-[#1E2638] bg-[#111520] shadow-xl shadow-black/30 overflow-hidden"
     >
+      <LifecycleBar activeTab={activeTab} onSelectTab={setActiveTab} />
+
       <div
         role="tablist"
         aria-label="Engineering Lifecycle Tabs"

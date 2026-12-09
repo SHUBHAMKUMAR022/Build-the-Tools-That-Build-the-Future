@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { buildDemoSimulation } from "@/lib/demo-fallback";
-import { generateMarkdownReport } from "@/lib/report";
+import { generateCiGateYaml, generateMarkdownReport } from "@/lib/report";
 import { PRESET_SCENARIOS } from "@/lib/scenarios";
+
+describe("generateCiGateYaml", () => {
+  it("generates a GitHub Actions workflow calling /api/simulate and blocking on BLOCK_DEPLOY", () => {
+    const yaml = generateCiGateYaml("Python");
+
+    expect(yaml).toContain("name: BlastRadius Pre-Deploy Gate");
+    expect(yaml).toContain("/api/simulate");
+    expect(yaml).toContain('\\"language\\":\\"Python\\"');
+    expect(yaml).toContain('if [ "$verdict" = "BLOCK_DEPLOY" ]; then');
+    expect(yaml).toContain("exit 1");
+  });
+});
 
 describe("generateMarkdownReport", () => {
   it("produces a complete Markdown PR review report with escaped table cells", () => {
@@ -36,5 +48,6 @@ describe("generateMarkdownReport", () => {
     expect(md).toContain("Handles \\| safely");
     expect(md).toContain("CI/CD Gatekeeper Integration");
     expect(md).toContain("BlastRadius Pre-Deploy Gate");
+    expect(md).toContain("BLOCK_DEPLOY");
   });
 });

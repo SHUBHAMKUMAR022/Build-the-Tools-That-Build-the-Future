@@ -1,14 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit, getClientIdentifier } from "@/lib/rate-limit";
 import { MAX_CODE_BYTES, validateGitHubRawUrl } from "@/lib/validation";
 import type { SupportedLanguage } from "@/types/analysis";
 
 export const runtime = "nodejs";
 
+const GITHUB_RATE_LIMIT = 20;
+const GITHUB_WINDOW_MS = 60_000;
+
 function inferLanguageFromUrl(url: string): SupportedLanguage | null {
   const lower = url.toLowerCase();
   if (lower.endsWith(".ts") || lower.endsWith(".tsx")) return "TypeScript";
   if (lower.endsWith(".py")) return "Python";
-  if (lower.endsWith(".js") || lower.endsWith(".jsx") || lower.endsWith(".mjs")) {
+  if (
+    lower.endsWith(".js") ||
+    lower.endsWith(".jsx") ||
+    lower.endsWith(".mjs")
+  ) {
     return "JavaScript";
   }
   if (lower.endsWith(".go")) return "Go";
@@ -16,7 +24,35 @@ function inferLanguageFromUrl(url: string): SupportedLanguage | null {
   return null;
 }
 
+/**
+ * POST /api/fetch-github
+ * SSRF-hardened endpoint that fetches a public source file exclusively from
+ * https://raw.githubusercontent.com/ with strict rate limiting and size caps.
+ */
 export async function POST(req: NextRequest): Promise<NextResponse> {
+  const clientId = getClientIdentifier(req);
+  const rate = checkRateLimit(
+    "fetch-github",
+    clientId,
+    GITHUB_RATE_LIMIT,
+    GITHUB_WINDOW_MS
+  );
+
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded for GitHub file imports." },
+      {
+        status: 429,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": String(rate.retryAfterSeconds),
+          "X-RateLimit-Limit": String(rate.limit),
+          "X-RateLimit-Remaining": "0",
+        },
+      }
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();
@@ -96,7 +132,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       },
       {
         status: 200,
-        headers: { "Cache-Control": "no-store" },
+        headers: {
+          "Cache-Control": "no-store",
+          "X-RateLimit-Limit": String(rate.limit),
+          "X-RateLimit-Remaining": String(rate.remaining),
+        },
       }
     );
   } catch {

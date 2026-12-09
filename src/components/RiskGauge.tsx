@@ -6,7 +6,10 @@ interface RiskGaugeProps {
   score: number;
 }
 
-export function RiskGauge({ score }: RiskGaugeProps) {
+/**
+ * Animated radial SVG risk gauge (0–100) color-coded by severity tier.
+ */
+export function RiskGauge({ score }: RiskGaugeProps): React.ReactElement {
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
   const radius = 36;
   const circumference = 2 * Math.PI * radius;

@@ -49,11 +49,15 @@ function getGateBadgeStyle(status: MergeGateStatus): {
   }
 }
 
+/**
+ * Executive telemetry card showing the risk gauge, merge gatekeeper badge,
+ * analysis mode, key issue counters, and Markdown PR report export action.
+ */
 export function TelemetryHeader({
   result,
   language,
   sourceLabel,
-}: TelemetryHeaderProps) {
+}: TelemetryHeaderProps): React.ReactElement {
   const { summary, breakingChanges, chaosExploits, checklist } = result;
   const { classes: gateClasses, Icon: GateIcon } = getGateBadgeStyle(
     summary.gateStatus

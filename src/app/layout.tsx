@@ -22,11 +22,14 @@ export const metadata: Metadata = {
     "Catch breaking changes, security flaws, and edge-case bugs before you deploy.",
 };
 
+/**
+ * Root Next.js App Router layout configuring fonts and dark slate shell.
+ */
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
-}>) {
+}>): React.ReactElement {
   return (
     <html
       lang="en"

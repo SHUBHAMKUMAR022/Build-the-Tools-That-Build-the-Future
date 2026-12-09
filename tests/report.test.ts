@@ -34,5 +34,7 @@ describe("generateMarkdownReport", () => {
     expect(md).toContain("Pytest");
     expect(md).toContain("Reject a \\| b pipe chars");
     expect(md).toContain("Handles \\| safely");
+    expect(md).toContain("CI/CD Gatekeeper Integration");
+    expect(md).toContain("BlastRadius Pre-Deploy Gate");
   });
 });

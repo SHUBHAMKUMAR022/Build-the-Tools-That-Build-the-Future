@@ -5,8 +5,34 @@ export interface ReportMetadata {
   sourceLabel?: string;
 }
 
+const GITHUB_ACTIONS_GATE_SNIPPET = `name: BlastRadius Pre-Deploy Gate
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  blastradius-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run BlastRadius AI Risk Gate
+        env:
+          BLASTRADIUS_URL: \${{ secrets.BLASTRADIUS_URL }}
+        run: |
+          STATUS=$(curl -s -X POST "$BLASTRADIUS_URL/api/simulate" \\
+            -H "Content-Type: application/json" \\
+            -d '{"language":"TypeScript","beforeCode":"","afterCode":"'"$(jq -Rs . < src/index.ts)"'"}' \\
+            | jq -r '.summary.gateStatus')
+          echo "BlastRadius Gate: $STATUS"
+          if [ "$STATUS" = "BLOCK DEPLOY" ]; then
+            echo "Deployment blocked due to critical blast radius findings."
+            exit 1
+          fi`;
+
 /**
- * Generates a clean, GitHub-flavored Markdown PR review report from a SimulationResult.
+ * Generates a clean, GitHub-flavored Markdown PR review report from a SimulationResult,
+ * including a ready-to-paste GitHub Actions CI/CD deployment gatekeeper workflow.
  */
 export function generateMarkdownReport(
   result: SimulationResult,
@@ -90,7 +116,9 @@ export function generateMarkdownReport(
     const status = row.passed ? "PASS" : "FAIL";
     const safeDetails = row.details.replace(/\|/g, "\\|");
     const safeCheck = row.check.replace(/\|/g, "\\|");
-    lines.push(`| ${row.category} | ${safeCheck} | ${status} | ${safeDetails} |`);
+    lines.push(
+      `| ${row.category} | ${safeCheck} | ${status} | ${safeDetails} |`
+    );
   }
 
   const fenceLang =
@@ -114,6 +142,12 @@ export function generateMarkdownReport(
     ``,
     `\`\`\`${fenceLang}`,
     regressionTests.trim(),
+    `\`\`\``,
+    ``,
+    `## 6. CI/CD Gatekeeper Integration (\`.github/workflows/blastradius-gate.yml\`)`,
+    ``,
+    `\`\`\`yaml`,
+    GITHUB_ACTIONS_GATE_SNIPPET,
     `\`\`\``,
     ``
   );

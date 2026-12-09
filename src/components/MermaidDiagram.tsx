@@ -12,7 +12,13 @@ interface MermaidDiagramProps {
   chart: string;
 }
 
-export function MermaidDiagram({ chart }: MermaidDiagramProps) {
+/**
+ * Renders sanitized Mermaid.js dependency/impact graphs in dark theme
+ * with automatic and manual keyboard-accessible text fallback views.
+ */
+export function MermaidDiagram({
+  chart,
+}: MermaidDiagramProps): React.ReactElement {
   const uniqueId = useId().replace(/:/g, "");
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [renderFailed, setRenderFailed] = useState(false);
@@ -170,7 +176,12 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
           </ul>
         </div>
       ) : (
-        <div className="relative min-h-[220px] overflow-x-auto">
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label="Scrollable blast radius diagram canvas"
+          className="relative min-h-[220px] overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+        >
           {isRendering && (
             <div className="flex h-[220px] items-center justify-center text-sm text-[#94A3B8]">
               Rendering impact diagram...

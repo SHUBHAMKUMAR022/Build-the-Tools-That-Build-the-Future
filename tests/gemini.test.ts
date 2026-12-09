@@ -96,8 +96,10 @@ describe("runBlastRadiusSimulation Demo Mode fallback", () => {
     }
   });
 
-  it("returns scenario-aware demo results for all 3 preset scenarios when GEMINI_API_KEY is unset", async () => {
+  it("returns scenario-aware demo results for all 8 preset scenarios when GEMINI_API_KEY is unset", async () => {
     delete process.env.GEMINI_API_KEY;
+
+    expect(PRESET_SCENARIOS).toHaveLength(8);
 
     for (const scenario of PRESET_SCENARIOS) {
       const result = await runBlastRadiusSimulation({

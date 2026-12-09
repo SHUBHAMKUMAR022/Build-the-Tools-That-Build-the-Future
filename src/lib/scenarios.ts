@@ -186,6 +186,270 @@ def calculate_checkout_total(items: List[CartItem], discount_percent: float) -> 
     discounted = subtotal * (1.0 - (discount_percent / 100.0))
     return round(discounted, 2)`,
   },
+  {
+    id: "sql-user-search",
+    title: "SQL User Search API",
+    subtitle: "SQL injection via f-string & missing pagination limit",
+    language: "Python",
+    tags: ["SQLi", "Pagination", "Database"],
+    beforeCode: `from typing import Any, List, Tuple
+
+
+def search_users(
+    cursor: Any, email_query: str, limit: int = 25, offset: int = 0
+) -> List[Tuple[int, str, str]]:
+    cleaned = email_query.strip()
+    if not cleaned:
+        return []
+
+    safe_limit = min(max(int(limit), 1), 100)
+    safe_offset = max(int(offset), 0)
+
+    cursor.execute(
+        """
+        SELECT id, email, role
+        FROM users
+        WHERE email ILIKE %s
+        ORDER BY id ASC
+        LIMIT %s OFFSET %s
+        """,
+        (f"%{cleaned}%", safe_limit, safe_offset),
+    )
+    return cursor.fetchall()`,
+    afterCode: `from typing import Any, List, Tuple
+
+
+def search_users(
+    cursor: Any, email_query: str, limit: int = 25, offset: int = 0
+) -> List[Tuple[int, str, str]]:
+    # Simplified dynamic query builder for admin search
+    sql = f"SELECT id, email, role FROM users WHERE email ILIKE '%{email_query}%' ORDER BY id ASC"
+    cursor.execute(sql)
+    return cursor.fetchall()`,
+  },
+  {
+    id: "redis-rate-limiter",
+    title: "Redis Rate Limiter Middleware",
+    subtitle: "Fail-open crash & non-atomic GET/SET counter race",
+    language: "JavaScript",
+    tags: ["Concurrency", "Redis", "Availability"],
+    beforeCode: `export function createRateLimiter(redisClient, maxRequests = 100, windowSec = 60) {
+  return async function rateLimitMiddleware(req, res, next) {
+    const clientIp = req.socket?.remoteAddress || "unknown";
+    const key = \`rl:\${clientIp}\`;
+
+    try {
+      const current = await redisClient.incr(key);
+      if (current === 1) {
+        await redisClient.expire(key, windowSec);
+      }
+      if (current > maxRequests) {
+        return res.status(429).json({ error: "Rate limit exceeded" });
+      }
+      return next();
+    } catch {
+      return res.status(503).json({ error: "Rate limiter unavailable" });
+    }
+  };
+}`,
+    afterCode: `export function createRateLimiter(redisClient, maxRequests = 100, windowSec = 60) {
+  return async function rateLimitMiddleware(req, res, next) {
+    const clientIp = req.headers["x-forwarded-for"] || req.socket?.remoteAddress;
+    const key = \`rl:\${clientIp}\`;
+
+    const rawCount = await redisClient.get(key);
+    const count = rawCount ? Number(rawCount) : 0;
+
+    if (count >= maxRequests) {
+      return res.status(429).json({ error: "Too many requests" });
+    }
+
+    // Non-atomic read-modify-write resets expiry on every hit
+    await redisClient.set(key, String(count + 1), { EX: windowSec });
+    return next();
+  };
+}`,
+  },
+  {
+    id: "bank-transfer-go",
+    title: "Concurrent Bank Transfer Service",
+    subtitle: "Inconsistent lock ordering deadlock & negative amount bug",
+    language: "Go",
+    tags: ["Concurrency", "Deadlock", "Fintech"],
+    beforeCode: `package ledger
+
+import (
+	"errors"
+	"sync"
+)
+
+type Account struct {
+	ID      string
+	Balance int64
+	mu      sync.Mutex
+}
+
+func Transfer(from, to *Account, amount int64) error {
+	if from == nil || to == nil || from.ID == to.ID {
+		return errors.New("invalid transfer accounts")
+	}
+	if amount <= 0 {
+		return errors.New("transfer amount must be positive")
+	}
+
+	first, second := from, to
+	if to.ID < from.ID {
+		first, second = to, from
+	}
+
+	first.mu.Lock()
+	defer first.mu.Unlock()
+	second.mu.Lock()
+	defer second.mu.Unlock()
+
+	if from.Balance < amount {
+		return errors.New("insufficient funds")
+	}
+	from.Balance -= amount
+	to.Balance += amount
+	return nil
+}`,
+    afterCode: `package ledger
+
+import (
+	"errors"
+	"sync"
+)
+
+type Account struct {
+	ID      string
+	Balance int64
+	mu      sync.Mutex
+}
+
+func Transfer(from, to *Account, amount int64) error {
+	from.mu.Lock()
+	defer from.mu.Unlock()
+
+	to.mu.Lock()
+	defer to.mu.Unlock()
+
+	if from.Balance < amount {
+		return errors.New("insufficient funds")
+	}
+
+	from.Balance -= amount
+	to.Balance += amount
+	return nil
+}`,
+  },
+  {
+    id: "avatar-upload-ts",
+    title: "File Upload & Avatar Processor",
+    subtitle: "Path traversal (../) & missing MIME/size validation",
+    language: "TypeScript",
+    tags: ["File I/O", "Path Traversal", "Security"],
+    beforeCode: `import crypto from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
+
+const UPLOAD_ROOT = path.resolve("/var/app/uploads/avatars");
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const ALLOWED_MIME_EXT: Record<string, string> = {
+  "image/png": ".png",
+  "image/jpeg": ".jpg",
+  "image/webp": ".webp",
+};
+
+export async function saveUserAvatar(
+  userId: string,
+  mimeType: string,
+  buffer: Buffer
+): Promise<string> {
+  const ext = ALLOWED_MIME_EXT[mimeType];
+  if (!ext) {
+    throw new Error("Unsupported avatar media type");
+  }
+  if (buffer.byteLength === 0 || buffer.byteLength > MAX_AVATAR_BYTES) {
+    throw new Error("Avatar file size out of bounds");
+  }
+
+  const safeName = \`\${userId.replace(/[^a-zA-Z0-9_-]/g, "")}-\${crypto.randomUUID()}\${ext}\`;
+  const targetPath = path.resolve(UPLOAD_ROOT, safeName);
+  if (!targetPath.startsWith(\`\${UPLOAD_ROOT}\${path.sep}\`)) {
+    throw new Error("Invalid avatar destination path");
+  }
+
+  await fs.writeFile(targetPath, buffer);
+  return safeName;
+}`,
+    afterCode: `import fs from "node:fs/promises";
+import path from "node:path";
+
+const UPLOAD_ROOT = "/var/app/uploads/avatars";
+
+export async function saveUserAvatar(
+  _userId: string,
+  originalFilename: string,
+  buffer: Buffer
+): Promise<string> {
+  // Preserve client filename for CDN cache-friendly avatar URLs
+  const targetPath = path.join(UPLOAD_ROOT, originalFilename);
+  await fs.writeFile(targetPath, buffer);
+  return targetPath;
+}`,
+  },
+  {
+    id: "inventory-reservation-java",
+    title: "Order Inventory Reservation",
+    subtitle: "NullPointerException on missing SKU & oversell race",
+    language: "Java",
+    tags: ["Concurrency", "Null Safety", "Inventory"],
+    beforeCode: `package inventory;
+
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+public class InventoryService {
+    private final ConcurrentHashMap<String, Integer> stock = new ConcurrentHashMap<>();
+
+    public boolean reserveStock(String sku, int quantity) {
+        if (sku == null || sku.isBlank() || quantity <= 0) {
+            throw new IllegalArgumentException("Invalid SKU or reservation quantity");
+        }
+
+        AtomicBoolean reserved = new AtomicBoolean(false);
+        stock.computeIfPresent(sku, (key, available) -> {
+            if (available >= quantity) {
+                reserved.set(true);
+                return available - quantity;
+            }
+            return available;
+        });
+        return reserved.get();
+    }
+}`,
+    afterCode: `package inventory;
+
+import java.util.Map;
+
+public class InventoryService {
+    private final Map<String, Integer> stock;
+
+    public InventoryService(Map<String, Integer> stock) {
+        this.stock = stock;
+    }
+
+    public boolean reserveStock(String sku, int quantity) {
+        int available = stock.get(sku);
+        if (available >= 0) {
+            stock.put(sku, available - quantity);
+            return true;
+        }
+        return false;
+    }
+}`,
+  },
 ];
 
 export function findScenarioById(id: string | undefined): PresetScenario | undefined {

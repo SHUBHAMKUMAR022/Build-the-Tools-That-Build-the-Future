@@ -5,6 +5,13 @@ import type {
   SimulationResult,
   SupportedLanguage,
 } from "@/types/analysis";
+import {
+  buildAvatarUploadFallback,
+  buildBankTransferGoFallback,
+  buildInventoryJavaFallback,
+  buildRedisRateLimiterFallback,
+  buildSqlUserSearchFallback,
+} from "@/lib/demo-fallback-extended";
 
 function defaultTestFramework(language: SupportedLanguage): string {
   switch (language) {
@@ -729,14 +736,25 @@ export function buildDemoSimulation(
 ): SimulationResult {
   const analyzedAt = new Date().toISOString();
 
-  if (payload.scenarioId === "stripe-webhook") {
-    return buildStripeFallback(analyzedAt);
-  }
-  if (payload.scenarioId === "jwt-middleware") {
-    return buildJwtFallback(analyzedAt);
-  }
-  if (payload.scenarioId === "cart-pricing") {
-    return buildCartFallback(analyzedAt);
+  switch (payload.scenarioId) {
+    case "stripe-webhook":
+      return buildStripeFallback(analyzedAt);
+    case "jwt-middleware":
+      return buildJwtFallback(analyzedAt);
+    case "cart-pricing":
+      return buildCartFallback(analyzedAt);
+    case "sql-user-search":
+      return buildSqlUserSearchFallback(analyzedAt);
+    case "redis-rate-limiter":
+      return buildRedisRateLimiterFallback(analyzedAt);
+    case "bank-transfer-go":
+      return buildBankTransferGoFallback(analyzedAt);
+    case "avatar-upload-ts":
+      return buildAvatarUploadFallback(analyzedAt);
+    case "inventory-reservation-java":
+      return buildInventoryJavaFallback(analyzedAt);
+    default:
+      break;
   }
 
   // Heuristic match even if user pasted scenario code without scenarioId
@@ -754,6 +772,24 @@ export function buildDemoSimulation(
   }
   if (payload.afterCode.includes("calculate_checkout_total")) {
     return buildCartFallback(analyzedAt);
+  }
+  if (payload.afterCode.includes("search_users")) {
+    return buildSqlUserSearchFallback(analyzedAt);
+  }
+  if (payload.afterCode.includes("createRateLimiter")) {
+    return buildRedisRateLimiterFallback(analyzedAt);
+  }
+  if (
+    payload.afterCode.includes("func Transfer(") &&
+    payload.afterCode.includes("sync.Mutex")
+  ) {
+    return buildBankTransferGoFallback(analyzedAt);
+  }
+  if (payload.afterCode.includes("saveUserAvatar")) {
+    return buildAvatarUploadFallback(analyzedAt);
+  }
+  if (payload.afterCode.includes("reserveStock")) {
+    return buildInventoryJavaFallback(analyzedAt);
   }
 
   return buildGenericFallback(payload, analyzedAt);

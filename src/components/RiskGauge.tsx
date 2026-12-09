@@ -1,6 +1,10 @@
 "use client";
 
 import React from "react";
+import {
+  RISK_THRESHOLD_CRITICAL,
+  RISK_THRESHOLD_MODERATE,
+} from "@/lib/constants";
 
 interface RiskGaugeProps {
   score: number;
@@ -16,10 +20,18 @@ export function RiskGauge({ score }: RiskGaugeProps): React.ReactElement {
   const progressOffset = circumference - (clamped / 100) * circumference;
 
   const strokeColor =
-    clamped >= 70 ? "#F43F5E" : clamped >= 35 ? "#F59E0B" : "#10B981";
+    clamped >= RISK_THRESHOLD_CRITICAL
+      ? "#F43F5E"
+      : clamped >= RISK_THRESHOLD_MODERATE
+        ? "#F59E0B"
+        : "#10B981";
 
   const labelText =
-    clamped >= 70 ? "CRITICAL" : clamped >= 35 ? "MODERATE" : "LOW";
+    clamped >= RISK_THRESHOLD_CRITICAL
+      ? "CRITICAL"
+      : clamped >= RISK_THRESHOLD_MODERATE
+        ? "MODERATE"
+        : "LOW";
 
   return (
     <div

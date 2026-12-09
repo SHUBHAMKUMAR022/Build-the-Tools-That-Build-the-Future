@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SIMULATE_RATE_LIMIT, SIMULATE_WINDOW_MS } from "@/lib/constants";
 import { runBlastRadiusSimulation } from "@/lib/gemini";
 import { checkRateLimit, getClientIdentifier } from "@/lib/rate-limit";
 import { validateSimulateRequest } from "@/lib/validation";
 
 export const runtime = "nodejs";
-
-const SIMULATE_RATE_LIMIT = 30;
-const SIMULATE_WINDOW_MS = 60_000;
 
 /**
  * POST /api/simulate

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Check, Copy, TestTube2 } from "lucide-react";
+import { COPY_FEEDBACK_DURATION_MS } from "@/lib/constants";
 
 interface UnitTestsTabProps {
   regressionTests: string;
@@ -21,7 +22,7 @@ export function UnitTestsTab({
     try {
       await navigator.clipboard.writeText(regressionTests);
       setCopiedTests(true);
-      setTimeout(() => setCopiedTests(false), 1800);
+      setTimeout(() => setCopiedTests(false), COPY_FEEDBACK_DURATION_MS);
     } catch {
       setCopiedTests(false);
     }

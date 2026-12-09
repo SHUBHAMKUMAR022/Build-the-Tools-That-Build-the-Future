@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { Check, Copy, GitCompare } from "lucide-react";
+import { COPY_FEEDBACK_DURATION_MS } from "@/lib/constants";
 import { computeSideBySideDiff } from "@/lib/diff";
 
 interface SideBySideDiffProps {
@@ -32,7 +33,7 @@ export function SideBySideDiff({
     try {
       await navigator.clipboard.writeText(healedCode);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS);
     } catch {
       setCopied(false);
     }

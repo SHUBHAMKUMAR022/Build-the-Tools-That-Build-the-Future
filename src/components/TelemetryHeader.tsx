@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { RiskGauge } from "@/components/RiskGauge";
+import { GATE_BADGE_CLASSES } from "@/lib/constants";
 import { generateMarkdownReport } from "@/lib/report";
 import type {
   MergeGateStatus,
@@ -27,25 +28,14 @@ function getGateBadgeStyle(status: MergeGateStatus): {
   classes: string;
   Icon: typeof ShieldAlert;
 } {
+  const classes = GATE_BADGE_CLASSES[status];
   switch (status) {
     case "SAFE TO MERGE":
-      return {
-        classes:
-          "border-emerald-500/30 bg-emerald-500/10 text-[#10B981]",
-        Icon: CheckCircle2,
-      };
+      return { classes, Icon: CheckCircle2 };
     case "NEEDS REVIEW":
-      return {
-        classes:
-          "border-amber-500/30 bg-amber-500/10 text-[#F59E0B]",
-        Icon: AlertTriangle,
-      };
+      return { classes, Icon: AlertTriangle };
     case "BLOCK DEPLOY":
-      return {
-        classes:
-          "border-rose-500/30 bg-rose-500/10 text-[#F43F5E]",
-        Icon: ShieldAlert,
-      };
+      return { classes, Icon: ShieldAlert };
   }
 }
 

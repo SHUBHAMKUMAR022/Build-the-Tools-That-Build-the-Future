@@ -13,6 +13,7 @@ import { BlastMapTab } from "@/components/tabs/BlastMapTab";
 import { ChaosFuzzerTab } from "@/components/tabs/ChaosFuzzerTab";
 import { ReadinessTab } from "@/components/tabs/ReadinessTab";
 import { UnitTestsTab } from "@/components/tabs/UnitTestsTab";
+import { SEVERITY_BADGE_CLASSES } from "@/lib/constants";
 import type { SeverityLevel, SimulationResult } from "@/types/analysis";
 
 interface LifecycleTabsProps {
@@ -37,16 +38,7 @@ const TABS: readonly TabDefinition[] = [
 ] as const;
 
 function getSeverityBadgeClasses(severity: SeverityLevel): string {
-  switch (severity) {
-    case "CRITICAL":
-      return "border-rose-500/30 bg-rose-500/10 text-[#F43F5E]";
-    case "HIGH":
-      return "border-amber-500/30 bg-amber-500/10 text-[#F59E0B]";
-    case "MEDIUM":
-      return "border-sky-400/30 bg-sky-400/10 text-[#38BDF8]";
-    case "LOW":
-      return "border-emerald-500/30 bg-emerald-500/10 text-[#10B981]";
-  }
+  return SEVERITY_BADGE_CLASSES[severity];
 }
 
 /**

@@ -1,21 +1,25 @@
+import {
+  MAX_CODE_BYTES,
+  MAX_GITHUB_FETCH_BYTES,
+  MAX_URL_LENGTH,
+  SUPPORTED_LANGUAGES,
+} from "@/lib/constants";
 import type { SimulateRequestPayload, SupportedLanguage } from "@/types/analysis";
 
-export const SUPPORTED_LANGUAGES: readonly SupportedLanguage[] = [
-  "TypeScript",
-  "Python",
-  "JavaScript",
-  "Go",
-  "Java",
-] as const;
-
-export const MAX_CODE_BYTES = 50_000;
-export const MAX_URL_LENGTH = 500;
-export const MAX_GITHUB_FETCH_BYTES = 100_000;
+export {
+  MAX_CODE_BYTES,
+  MAX_GITHUB_FETCH_BYTES,
+  MAX_URL_LENGTH,
+  SUPPORTED_LANGUAGES,
+};
 
 export type ValidationResult<T> =
   | { valid: true; data: T }
   | { valid: false; error: string };
 
+/**
+ * Type guard checking whether a runtime value is one of the supported languages.
+ */
 export function isSupportedLanguage(value: unknown): value is SupportedLanguage {
   return (
     typeof value === "string" &&

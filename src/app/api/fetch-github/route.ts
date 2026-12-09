@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  GITHUB_FETCH_TIMEOUT_MS,
+  GITHUB_RATE_LIMIT,
+  GITHUB_WINDOW_MS,
+  MAX_CODE_BYTES,
+} from "@/lib/constants";
 import { checkRateLimit, getClientIdentifier } from "@/lib/rate-limit";
-import { MAX_CODE_BYTES, validateGitHubRawUrl } from "@/lib/validation";
+import { validateGitHubRawUrl } from "@/lib/validation";
 import type { SupportedLanguage } from "@/types/analysis";
 
 export const runtime = "nodejs";
-
-const GITHUB_RATE_LIMIT = 20;
-const GITHUB_WINDOW_MS = 60_000;
 
 function inferLanguageFromUrl(url: string): SupportedLanguage | null {
   const lower = url.toLowerCase();
@@ -85,7 +88,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       headers: {
         Accept: "text/plain",
       },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
     });
 
     if (!upstream.ok) {

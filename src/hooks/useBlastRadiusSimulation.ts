@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useGithubImport } from "@/hooks/useGithubImport";
 import { findScenarioById } from "@/lib/scenarios";
+import { postSimulation, StudioApiError } from "@/lib/studio-api";
 import type {
   InputMode,
   PresetScenario,
@@ -56,13 +58,6 @@ export function useBlastRadiusSimulation(
   );
   const [sourceLabel, setSourceLabel] = useState<string>(initialScenario.title);
 
-  const [githubUrl, setGithubUrl] = useState<string>("");
-  const [isFetchingGithub, setIsFetchingGithub] = useState<boolean>(false);
-  const [githubStatusMessage, setGithubStatusMessage] = useState<string | null>(
-    null
-  );
-  const [githubError, setGithubError] = useState<string | null>(null);
-
   const [result, setResult] = useState<SimulationResult>(initialResult);
   const [submittedCode, setSubmittedCode] = useState<string>(
     initialScenario.afterCode
@@ -72,6 +67,8 @@ export function useBlastRadiusSimulation(
   const [liveAnnouncement, setLiveAnnouncement] = useState<string>(
     `Loaded scenario ${initialScenario.title}. Risk score ${initialResult.summary.riskScore} out of 100.`
   );
+
+  const github = useGithubImport();
 
   const runSimulationRequest = useCallback(
     async (params: {
@@ -86,39 +83,25 @@ export function useBlastRadiusSimulation(
       setLiveAnnouncement("Running BlastRadius simulation...");
 
       try {
-        const response = await fetch("/api/simulate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            language: params.lang,
-            beforeCode: params.before,
-            afterCode: params.after,
-            scenarioId: params.scenarioId,
-            sourceLabel: params.label,
-          }),
+        const simResult = await postSimulation({
+          language: params.lang,
+          beforeCode: params.before,
+          afterCode: params.after,
+          scenarioId: params.scenarioId,
+          sourceLabel: params.label,
         });
-
-        const data: unknown = await response.json();
-        if (!response.ok) {
-          const message = extractErrorMessage(
-            data,
-            "Simulation request failed."
-          );
-          setSimulationError(message);
-          setLiveAnnouncement(`Simulation error: ${message}`);
-          return;
-        }
-
-        const simResult = data as SimulationResult;
         setResult(simResult);
         setSubmittedCode(params.after);
         setLiveAnnouncement(
           `Simulation complete. Risk score ${simResult.summary.riskScore} out of 100. Gate status: ${simResult.summary.gateStatus}.`
         );
-      } catch {
-        const message = "Network error while running simulation.";
+      } catch (error: unknown) {
+        const message =
+          error instanceof StudioApiError
+            ? error.message
+            : "Network error while running simulation.";
         setSimulationError(message);
-        setLiveAnnouncement(message);
+        setLiveAnnouncement(`Simulation error: ${message}`);
       } finally {
         setIsSimulating(false);
       }
@@ -137,8 +120,7 @@ export function useBlastRadiusSimulation(
       setAfterCode(scenario.afterCode);
       setActiveScenarioId(scenario.id);
       setSourceLabel(scenario.title);
-      setGithubError(null);
-      setGithubStatusMessage(null);
+      github.clearGithubMessages();
 
       void runSimulationRequest({
         lang: scenario.language,
@@ -148,39 +130,11 @@ export function useBlastRadiusSimulation(
         label: scenario.title,
       });
     },
-    [runSimulationRequest]
+    [github, runSimulationRequest]
   );
 
   const handleFetchGithub = useCallback(async (): Promise<void> => {
-    setIsFetchingGithub(true);
-    setGithubError(null);
-    setGithubStatusMessage(null);
-    setLiveAnnouncement("Importing file from GitHub...");
-
-    try {
-      const response = await fetch("/api/fetch-github", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: githubUrl }),
-      });
-
-      const data: unknown = await response.json();
-      if (!response.ok) {
-        const message = extractErrorMessage(
-          data,
-          "Failed to fetch GitHub raw file."
-        );
-        setGithubError(message);
-        setLiveAnnouncement(`GitHub import failed: ${message}`);
-        return;
-      }
-
-      const payload = data as {
-        code: string;
-        sourceLabel: string;
-        inferredLanguage: SupportedLanguage | null;
-      };
-
+    await github.importFromGithub((payload) => {
       setBeforeCode("");
       setAfterCode(payload.code);
       setActiveScenarioId(undefined);
@@ -188,16 +142,8 @@ export function useBlastRadiusSimulation(
       if (payload.inferredLanguage) {
         setLanguage(payload.inferredLanguage);
       }
-      setGithubStatusMessage(`Imported ${payload.sourceLabel}`);
-      setLiveAnnouncement(`Imported ${payload.sourceLabel} from GitHub.`);
-    } catch {
-      const message = "Network error while fetching GitHub raw file.";
-      setGithubError(message);
-      setLiveAnnouncement(message);
-    } finally {
-      setIsFetchingGithub(false);
-    }
-  }, [githubUrl]);
+    }, setLiveAnnouncement);
+  }, [github]);
 
   const handleRunSimulation = useCallback((): void => {
     void runSimulationRequest({
@@ -245,11 +191,11 @@ export function useBlastRadiusSimulation(
     afterCode,
     activeScenarioId,
     sourceLabel,
-    githubUrl,
-    setGithubUrl,
-    isFetchingGithub,
-    githubStatusMessage,
-    githubError,
+    githubUrl: github.githubUrl,
+    setGithubUrl: github.setGithubUrl,
+    isFetchingGithub: github.isFetchingGithub,
+    githubStatusMessage: github.githubStatusMessage,
+    githubError: github.githubError,
     result,
     submittedCode,
     isSimulating,
@@ -261,16 +207,4 @@ export function useBlastRadiusSimulation(
     handleBeforeChange,
     handleAfterChange,
   };
-}
-
-function extractErrorMessage(data: unknown, fallback: string): string {
-  if (
-    typeof data === "object" &&
-    data !== null &&
-    "error" in data &&
-    typeof (data as { error: unknown }).error === "string"
-  ) {
-    return (data as { error: string }).error;
-  }
-  return fallback;
 }

@@ -1,3 +1,7 @@
+import {
+  RISK_THRESHOLD_CRITICAL,
+  RISK_THRESHOLD_MODERATE,
+} from "@/lib/constants";
 import { defaultFrameworkFor } from "@/lib/gemini-schema";
 import { sanitizeMermaidSyntax } from "@/lib/mermaid";
 import type {
@@ -48,8 +52,8 @@ function normalizeGateStatus(
   ) {
     return value as MergeGateStatus;
   }
-  if (riskScore >= 70) return "BLOCK DEPLOY";
-  if (riskScore >= 35) return "NEEDS REVIEW";
+  if (riskScore >= RISK_THRESHOLD_CRITICAL) return "BLOCK DEPLOY";
+  if (riskScore >= RISK_THRESHOLD_MODERATE) return "NEEDS REVIEW";
   return "SAFE TO MERGE";
 }
 

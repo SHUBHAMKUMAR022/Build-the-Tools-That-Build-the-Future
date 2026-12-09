@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { RATE_LIMIT_MAX_BUCKETS } from "@/lib/constants";
 
 interface RateLimitBucket {
   count: number;
@@ -12,11 +13,10 @@ export interface RateLimitResult {
   retryAfterSeconds: number;
 }
 
-const MAX_BUCKETS = 2000;
 const buckets = new Map<string, RateLimitBucket>();
 
 function pruneExpiredBuckets(now: number): void {
-  if (buckets.size < MAX_BUCKETS) return;
+  if (buckets.size < RATE_LIMIT_MAX_BUCKETS) return;
   for (const [key, bucket] of buckets.entries()) {
     if (bucket.resetAt <= now) {
       buckets.delete(key);

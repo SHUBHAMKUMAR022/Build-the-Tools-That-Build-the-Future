@@ -11,8 +11,8 @@ import {
   PackageCheck,
   ShoppingCart,
 } from "lucide-react";
+import { SHORT_LANGUAGE_BADGES } from "@/lib/constants";
 import { PRESET_SCENARIOS } from "@/lib/scenarios";
-import type { SupportedLanguage } from "@/types/analysis";
 
 interface ScenarioPickerProps {
   activeScenarioId?: string;
@@ -68,39 +68,6 @@ function getScenarioBadgeVisual(scenarioId: string): {
   }
 }
 
-function getShortLanguageBadge(language: SupportedLanguage): {
-  code: string;
-  badgeClasses: string;
-} {
-  switch (language) {
-    case "TypeScript":
-      return {
-        code: "TS",
-        badgeClasses: "border-sky-400/30 bg-sky-400/10 text-[#38BDF8]",
-      };
-    case "Python":
-      return {
-        code: "PY",
-        badgeClasses: "border-emerald-500/30 bg-emerald-500/10 text-[#10B981]",
-      };
-    case "JavaScript":
-      return {
-        code: "JS",
-        badgeClasses: "border-amber-500/30 bg-amber-500/10 text-[#F59E0B]",
-      };
-    case "Go":
-      return {
-        code: "GO",
-        badgeClasses: "border-cyan-400/30 bg-cyan-400/10 text-cyan-300",
-      };
-    case "Java":
-      return {
-        code: "JAVA",
-        badgeClasses: "border-rose-500/30 bg-rose-500/10 text-[#F43F5E]",
-      };
-  }
-}
-
 /**
  * Scrollable selector listing all 8 multi-language preset scenarios.
  */
@@ -118,9 +85,8 @@ export function ScenarioPicker({
       {PRESET_SCENARIOS.map((scenario) => {
         const isActive = activeScenarioId === scenario.id;
         const { Icon, iconBoxClasses } = getScenarioBadgeVisual(scenario.id);
-        const { code: langCode, badgeClasses } = getShortLanguageBadge(
-          scenario.language
-        );
+        const { code: langCode, badgeClasses } =
+          SHORT_LANGUAGE_BADGES[scenario.language];
         return (
           <button
             key={scenario.id}

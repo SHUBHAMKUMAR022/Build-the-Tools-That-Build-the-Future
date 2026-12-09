@@ -1,3 +1,7 @@
+import {
+  RISK_THRESHOLD_CRITICAL,
+  RISK_THRESHOLD_MODERATE,
+} from "@/lib/constants";
 import type {
   ChecklistItem,
   MergeGateStatus,
@@ -41,9 +45,9 @@ export function buildGenericMockReport(
   riskScore = Math.min(riskScore, 96);
 
   const gateStatus: MergeGateStatus =
-    riskScore >= 70
+    riskScore >= RISK_THRESHOLD_CRITICAL
       ? "BLOCK DEPLOY"
-      : riskScore >= 35
+      : riskScore >= RISK_THRESHOLD_MODERATE
         ? "NEEDS REVIEW"
         : "SAFE TO MERGE";
 

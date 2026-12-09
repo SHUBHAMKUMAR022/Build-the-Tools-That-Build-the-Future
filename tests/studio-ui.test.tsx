@@ -1,0 +1,61 @@
+import React from "react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { LifecycleTabs } from "@/components/LifecycleTabs";
+import { TelemetryHeader } from "@/components/TelemetryHeader";
+import { buildDemoSimulation } from "@/lib/demo-fallback";
+import { PRESET_SCENARIOS } from "@/lib/scenarios";
+
+describe("LifecycleTabs accessibility and interaction", () => {
+  const scenario = PRESET_SCENARIOS[0];
+  const result = buildDemoSimulation({
+    language: scenario.language,
+    beforeCode: scenario.beforeCode,
+    afterCode: scenario.afterCode,
+    scenarioId: scenario.id,
+    sourceLabel: scenario.title,
+  });
+
+  it("renders WAI-ARIA tablist and supports Left/Right/End/Home keyboard navigation", () => {
+    render(<LifecycleTabs result={result} submittedCode={scenario.afterCode} />);
+
+    const tablist = screen.getByRole("tablist", {
+      name: /Engineering Lifecycle Tabs/i,
+    });
+    expect(tablist).toBeInTheDocument();
+
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs).toHaveLength(5);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+
+    // ArrowRight moves to Adversarial Chaos Fuzzer
+    fireEvent.keyDown(tabs[0], { key: "ArrowRight" });
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText(/Adversarial Chaos & Edge-Case Payloads/i)).toBeInTheDocument();
+
+    // End jumps to Production Readiness
+    fireEvent.keyDown(tabs[1], { key: "End" });
+    expect(tabs[4]).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText(/Production Readiness Audit/i)).toBeInTheDocument();
+
+    // Home returns to Blast Radius Map
+    fireEvent.keyDown(tabs[4], { key: "Home" });
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("renders TelemetryHeader with RiskGauge, gate badge, and Demo Mode pill", () => {
+    render(
+      <TelemetryHeader
+        result={result}
+        language={scenario.language}
+        sourceLabel={scenario.title}
+      />
+    );
+
+    expect(screen.getByText("BLOCK DEPLOY")).toBeInTheDocument();
+    expect(screen.getByText("Demo Mode")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Export PR Report/i })
+    ).toBeInTheDocument();
+  });
+});
